@@ -35,36 +35,43 @@ class ProfileScreen extends StatelessWidget {
 
                   // Menu Items
                   _buildMenuItem(
+                    context: context,
                     icon: Icons.shopping_bag,
                     title: 'My Orders',
                     onTap: controller.goToOrders,
                   ),
                   _buildMenuItem(
+                    context: context,
                     icon: Icons.location_on,
                     title: 'Addresses',
                     onTap: controller.goToAddresses,
                   ),
                   _buildMenuItem(
+                    context: context,
                     icon: Icons.notifications,
                     title: 'Notifications',
                     onTap: controller.goToNotifications,
                   ),
                   _buildMenuItem(
+                    context: context,
                     icon: Icons.edit,
                     title: 'Edit Profile',
                     onTap: controller.goToEditProfile,
                   ),
                   _buildMenuItem(
+                    context: context,
                     icon: Icons.lock,
                     title: 'Change Password',
                     onTap: controller.goToChangePassword,
                   ),
                   _buildMenuItem(
+                    context: context,
                     icon: Icons.settings,
                     title: 'Settings',
                     onTap: controller.goToSettings,
                   ),
                   _buildMenuItem(
+                    context: context,
                     icon: Icons.logout,
                     title: 'Logout',
                     onTap: controller.logout,
@@ -79,20 +86,25 @@ class ProfileScreen extends StatelessWidget {
   }
 
   Widget _buildProfileHeader(Map<String, dynamic> profile) {
+    final isDark = Theme.of(Get.context!).brightness == Brightness.dark;
+
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: AppColors.primary,
+        color: isDark ? AppColors.surface : AppColors.primary,
         borderRadius: const BorderRadius.only(
           bottomLeft: Radius.circular(24),
           bottomRight: Radius.circular(24),
         ),
+        border: isDark
+            ? const Border(bottom: BorderSide(color: AppColors.primary, width: 1))
+            : null,
       ),
       child: Column(
         children: [
           CircleAvatar(
             radius: 50,
-            backgroundColor: Colors.white,
+            backgroundColor: isDark ? AppColors.primary : Colors.white,
             child: profile['avatar_url'] != null
                 ? ClipOval(
                     child: Image.network(
@@ -102,23 +114,31 @@ class ProfileScreen extends StatelessWidget {
                       fit: BoxFit.cover,
                     ),
                   )
-                : Icon(Icons.person, size: 50, color: AppColors.primary),
+                : Icon(
+                    Icons.person,
+                    size: 50,
+                    color: isDark ? Colors.white : AppColors.primary,
+                  ),
           ),
           const SizedBox(height: 16),
           Text(
             profile['full_name'] ?? '',
-            style: AppTextStyles.h2.copyWith(color: Colors.white),
+            style: AppTextStyles.h2.copyWith(
+              color: isDark ? AppColors.primary : Colors.white,
+            ),
           ),
           const SizedBox(height: 4),
           Text(
             profile['email'] ?? '',
-            style: AppTextStyles.bodyMedium.copyWith(color: Colors.white70),
+            style: AppTextStyles.bodyMedium.copyWith(
+                color: isDark ? AppColors.textSecondary : Colors.white.withOpacity(0.9)),
           ),
           if (profile['phone_number'] != null &&
               profile['phone_number'].toString().isNotEmpty)
             Text(
               profile['phone_number'],
-              style: AppTextStyles.bodySmall.copyWith(color: Colors.white70),
+              style: AppTextStyles.bodySmall.copyWith(
+                  color: isDark ? AppColors.textSecondary : Colors.white.withOpacity(0.9)),
             ),
         ],
       ),
@@ -130,40 +150,47 @@ class ProfileScreen extends StatelessWidget {
     required String email,
     required String phone,
   }) {
+    final isDark = Theme.of(Get.context!).brightness == Brightness.dark;
+
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: AppColors.primary,
+        color: isDark ? AppColors.surface : AppColors.primary,
         borderRadius: const BorderRadius.only(
-          bottomLeft: Radius.circular(240),
-          bottomRight: Radius.circular(240),
-          // topLeft: Radius.circular(240),
-          // topRight: Radius.circular(240),
+          bottomLeft: Radius.circular(24),
+          bottomRight: Radius.circular(24),
         ),
       ),
       child: Column(
         children: [
-          const CircleAvatar(
+          CircleAvatar(
             radius: 50,
-            backgroundColor: Colors.white,
-            child: Icon(Icons.person, size: 50, color: AppColors.primary),
+            backgroundColor: isDark ? AppColors.primary : Colors.white,
+            child: Icon(
+              Icons.person,
+              size: 50,
+              color: isDark ? Colors.white : AppColors.primary,
+            ),
           ),
           const SizedBox(height: 16),
-          Text(name, style: AppTextStyles.h2.copyWith(color: Colors.white)),
+          Text(name, style: AppTextStyles.h2.copyWith(color: isDark ? AppColors.primary : Colors.white)),
           const SizedBox(height: 4),
           Text(
             email,
-            style: AppTextStyles.bodyMedium.copyWith(color: Colors.white),
+            style: AppTextStyles.bodyMedium.copyWith(
+                color: isDark ? AppColors.textSecondary : Colors.white.withOpacity(0.9)),
           ),
           const SizedBox(height: 4),
           Text(
             phone,
-            style: AppTextStyles.bodySmall.copyWith(color: Colors.white70),
+            style: AppTextStyles.bodySmall.copyWith(
+                color: isDark ? AppColors.textSecondary : Colors.white.withOpacity(0.9)),
           ),
           const SizedBox(height: 4),
           Text(
             phone,
-            style: AppTextStyles.bodySmall.copyWith(color: Colors.white70),
+            style: AppTextStyles.bodySmall.copyWith(
+                color: isDark ? AppColors.textSecondary : Colors.white.withOpacity(0.9)),
           ),
         ],
       ),
@@ -171,6 +198,7 @@ class ProfileScreen extends StatelessWidget {
   }
 
   Widget _buildMenuItem({
+    required BuildContext context,
     required IconData icon,
     required String title,
     required VoidCallback onTap,
@@ -181,7 +209,13 @@ class ProfileScreen extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: AppColors.border)),
+          border: Border(
+            bottom: BorderSide(
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? AppColors.border
+                  : AppColors.borderLight,
+            ),
+          ),
         ),
         child: Row(
           children: [
@@ -194,9 +228,12 @@ class ProfileScreen extends StatelessWidget {
               child: Text(
                 title,
                 style: AppTextStyles.bodyLarge.copyWith(
-                  color: isDestructive
-                      ? AppColors.error
-                      : AppColors.textPrimary,
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? (isDestructive ? AppColors.error : AppColors.textPrimary)
+                      : (isDestructive ? AppColors.error : AppColors.textPrimaryLight),
+                  // isDestructive
+                  //     ? AppColors.error
+                  //     : AppColors.textPrimary,
                 ),
               ),
             ),

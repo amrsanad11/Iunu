@@ -2,6 +2,7 @@ import 'package:iunu/controller/cart/cart_controller.dart';
 import 'package:iunu/controller/products/products_controller.dart';
 import 'package:iunu/controller/wishlist/wishlist_controller.dart';
 import 'package:iunu/core/class/handlingdataview.dart';
+import 'package:iunu/core/constant/routes.dart';
 import 'package:iunu/core/theme/app_colors.dart';
 import 'package:iunu/core/theme/app_text_styles.dart';
 import 'package:iunu/view/widget/products/product_card.dart';
@@ -17,7 +18,10 @@ class ProductsListScreen extends StatelessWidget {
     var cartController = Get.find<CartController>();
     var favoriteController = Get.find<WishlistController>();
     return Scaffold(
-      backgroundColor: AppColors.background,
+
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? AppColors.background
+          : AppColors.backgroundLight,
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         elevation: 0,
@@ -26,6 +30,10 @@ class ProductsListScreen extends StatelessWidget {
           style: AppTextStyles.h3.copyWith(color: Colors.white),
         ),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.search, color: Colors.white),
+            onPressed: () => Get.toNamed(AppRoutes.search),
+          ),
           IconButton(
             icon: const Icon(Icons.filter_list, color: Colors.white),
             onPressed: () => _showFilterDialog(context),

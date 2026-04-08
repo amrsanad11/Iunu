@@ -17,7 +17,9 @@ class ProductDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? AppColors.background
+          : AppColors.backgroundLight,
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         elevation: 0,
@@ -42,7 +44,7 @@ class ProductDetailsScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Product Images
-                      _buildImageGallery(controller),
+                      _buildImageGallery(context, controller),
 
                       // Product Info
                       Padding(
@@ -76,7 +78,11 @@ class ProductDetailsScreen extends StatelessWidget {
                                 const SizedBox(width: 16),
                                 Container(
                                   decoration: BoxDecoration(
-                                    border: Border.all(color: AppColors.border),
+                                    border: Border.all(
+                                      color: Theme.of(context).brightness == Brightness.dark
+                                          ? AppColors.border
+                                          : AppColors.borderLight,
+                                    ),
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Row(
@@ -126,7 +132,7 @@ class ProductDetailsScreen extends StatelessWidget {
                               const SizedBox(height: 12),
                               ...controller.reviews
                                   .take(3)
-                                  .map((review) => _buildReviewItem(review)),
+                                  .map((review) => _buildReviewItem(context, review)),
                             ],
                           ],
                         ),
@@ -139,7 +145,7 @@ class ProductDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildImageGallery(ProductDetailsController controller) {
+  Widget _buildImageGallery(BuildContext context, ProductDetailsController controller) {
     List<String> images = [];
     if (controller.product!['images'] != null &&
         controller.product!['images'].isNotEmpty) {
@@ -166,9 +172,11 @@ class ProductDetailsScreen extends StatelessWidget {
           items: images.map((image) {
             return Container(
               width: double.infinity,
-              color: AppColors.surface,
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? AppColors.surface
+                  : AppColors.surfaceLight,
               child: Image.network(
-                '${AppLink.baseUrl}$image',
+                '${AppLink.baseUrl}/upload$image',
                 fit: BoxFit.cover,
               ),
             );
@@ -195,14 +203,20 @@ class ProductDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildReviewItem(Map<String, dynamic> review) {
+  Widget _buildReviewItem(BuildContext context, Map<String, dynamic> review) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: Theme.of(context).brightness == Brightness.dark
+            ? AppColors.surface
+            : AppColors.surfaceLight,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(
+          color: Theme.of(context).brightness == Brightness.dark
+              ? AppColors.border
+              : AppColors.borderLight,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

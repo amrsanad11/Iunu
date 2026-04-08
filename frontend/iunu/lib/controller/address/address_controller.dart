@@ -88,10 +88,10 @@ class AddressController extends GetxController {
       // 'zip_code': zipController.text,
       'country': countryController.text,
       "label": labelController.text, // home , work , other
-      "is_default": isDefaultController.text ?? '0',
-      "latitude": latitudeController.text ?? '0',
-      "longitude": longitudeController.text ?? '0',
-      "postal_code": postalCodeController.text ?? '',
+      // "is_default": isDefaultController.text,
+      // "latitude": latitudeController.text,
+      // "longitude": longitudeController.text,
+      // "postal_code": postalCodeController.text,
     };
 
     var response = await addressData.addAddress(addressPayload);
@@ -126,11 +126,11 @@ class AddressController extends GetxController {
       'state': stateController.text,
       // 'zip_code': zipController.text,
       'country': countryController.text,
-      "label": labelController.text ?? '', // home , work , other
-      "is_default": isDefaultController.text ?? '0',
-      "latitude": latitudeController.text ?? '0',
-      "longitude": longitudeController.text ?? '0',
-      "postal_code": postalCodeController.text ?? '',
+      "label": labelController.text , // home , work , other
+      "is_default": isDefaultController.text ,
+      "latitude": latitudeController.text ,
+      "longitude": longitudeController.text ,
+      "postal_code": postalCodeController.text,
     };
 
     var response = await addressData.updateAddress(addressId, addressPayload);

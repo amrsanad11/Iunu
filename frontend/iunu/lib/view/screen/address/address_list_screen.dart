@@ -12,7 +12,9 @@ class AddressListScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? AppColors.background
+          : AppColors.backgroundLight,
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         elevation: 0,
@@ -47,7 +49,9 @@ class AddressListScreen extends StatelessWidget {
                       margin: const EdgeInsets.only(bottom: 12),
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: AppColors.surface,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? AppColors.surface
+                            : AppColors.surfaceLight,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
                           color: isDefault

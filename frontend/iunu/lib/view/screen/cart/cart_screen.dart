@@ -14,6 +14,8 @@ class CartScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return GetBuilder<CartController>(
       builder: (controller) =>
           // HandlingDataView(
@@ -58,16 +60,26 @@ class CartScreen extends StatelessWidget {
 
                 // Cart Summary and Checkout Button
                 Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: AppColors.surface,
+                    color: isDark ? AppColors.surface : AppColors.surfaceLight,
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(24),
+                    ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.05),
-                        blurRadius: 10,
+                        color: Colors.black.withOpacity(0.08),
+                        blurRadius: 20,
                         offset: const Offset(0, -5),
                       ),
                     ],
+                    border: Border(
+                      top: BorderSide(
+                        color: isDark
+                            ? AppColors.border
+                            : AppColors.borderLight,
+                      ),
+                    ),
                   ),
                   child: SafeArea(
                     child: Column(

@@ -13,7 +13,9 @@ class OrdersScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? AppColors.background
+          : AppColors.backgroundLight,
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         elevation: 0,
@@ -27,12 +29,14 @@ class OrdersScreen extends StatelessWidget {
           children: [
             // Status Tabs
             Container(
-              color: AppColors.surface,
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? AppColors.surface
+                  : AppColors.surfaceLight,
               child: TabBar(
                 controller: controller.tabController,
                 isScrollable: true,
                 labelColor: AppColors.primary,
-                unselectedLabelColor: AppColors.textSecondary,
+                unselectedLabelColor: AppColors.getTextSecondaryColor(context),
                 indicatorColor: AppColors.primary,
                 onTap: controller.onTabChanged,
                 tabs: controller.statuses.map((status) {
@@ -75,7 +79,7 @@ class OrdersScreen extends StatelessWidget {
                             }
 
                             final order = controller.orders[index];
-                            return _buildOrderCard(order, controller);
+                            return _buildOrderCard(context, order, controller);
                           },
                         ),
                       ),
@@ -88,26 +92,41 @@ class OrdersScreen extends StatelessWidget {
   }
 
   Widget _buildOrderCard(
+    BuildContext context,
     Map<String, dynamic> order,
     OrdersController controller,
   ) {
-    String orderId = order['id'] ?? '';
+    String id = order['id'] ?? '';
+    String displayId = order['order_number'] ?? id.substring(0, 8);
     String status = order['status'] ?? '';
-    String date = order['created_at'] ?? '';
-    double total = double.tryParse(order['total']?.toString() ?? '0') ?? 0;
-    int itemCount = order['items_count'] ?? 0;
+    
+    String dateStr = order['created_at'] ?? '';
+    String date = dateStr;
+    try {
+      DateTime dt = DateTime.parse(dateStr);
+      date = "${dt.year}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')} ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}";
+    } catch (_) {}
+
+    double total = double.tryParse(order['total_amount']?.toString() ?? '0') ?? 0;
+    int itemCount = (order['items'] as List?)?.length ?? 0;
 
     Color statusColor = _getStatusColor(status);
 
     return InkWell(
-      onTap: () => controller.goToOrderDetails(orderId),
+      onTap: () => controller.goToOrderDetails(id),
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: Theme.of(context).brightness == Brightness.dark
+              ? AppColors.surface
+              : AppColors.surfaceLight,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(
+            color: Theme.of(context).brightness == Brightness.dark
+                ? AppColors.border
+                : AppColors.borderLight,
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -116,8 +135,11 @@ class OrdersScreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Order #${orderId.substring(0, 8)}',
-                  style: AppTextStyles.bodyLarge.copyWith(
+                  displayId,
+                  style: TextStyle(
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? AppColors.textPrimary
+                        : AppColors.textPrimaryLight,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -176,17 +198,17 @@ class OrdersScreen extends StatelessWidget {
   Color _getStatusColor(String status) {
     switch (status.toLowerCase()) {
       case 'pending':
-        return Colors.orange;
+        return AppColors.statusPending;
       case 'confirmed':
-        return Colors.blue;
+        return AppColors.statusProcessing;
       case 'shipped':
-        return Colors.purple;
+        return AppColors.primary;
       case 'delivered':
-        return AppColors.success;
+        return AppColors.statusCompleted;
       case 'cancelled':
-        return AppColors.error;
+        return AppColors.statusCancelled;
       default:
-        return AppColors.textSecondary;
+        return AppColors.getTextSecondaryColor(Get.context!);
     }
   }
 }

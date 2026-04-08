@@ -2,7 +2,7 @@
 from typing import Dict, Any
 from .base import PaymentGateway
 from .paymob import PaymobGateway
-from .stripe_gateway import StripeGateway
+# from .stripe_gateway import StripeGateway
 from .tabby import TabbyGateway
 from .tamara import TamaraGateway
 from .wallet import WalletGateway
@@ -24,10 +24,10 @@ class PaymentFactory:
                 "iframe_id": os.getenv("PAYMOB_IFRAME_ID"),
                 "hmac_secret": os.getenv("PAYMOB_HMAC_SECRET")
             }),
-            "stripe": lambda: StripeGateway({
-                "secret_key": os.getenv("STRIPE_SECRET_KEY"),
-                "webhook_secret": os.getenv("STRIPE_WEBHOOK_SECRET")
-            }),
+            # "stripe": lambda: StripeGateway({
+            #     "secret_key": os.getenv("STRIPE_SECRET_KEY"),
+            #     "webhook_secret": os.getenv("STRIPE_WEBHOOK_SECRET")
+            # }),
             "tabby": lambda: TabbyGateway({
                 "secret_key": os.getenv("TABBY_SECRET_KEY"),
                 "merchant_code": os.getenv("TABBY_MERCHANT_CODE"),

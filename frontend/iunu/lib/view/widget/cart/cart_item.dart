@@ -21,6 +21,8 @@ class CartItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     String name = item['product_name'] ?? item['name'] ?? 'Product';
     String price = item['price']?.toString() ?? '0';
     int quantity = int.tryParse(item['quantity']?.toString() ?? '1') ?? 1;
@@ -52,7 +54,7 @@ class CartItem extends StatelessWidget {
 
     List<String> images = parseProductImages(item['product_image']);
     String? imageUrl = images.isNotEmpty ? images.first : null;
-    String? image = imageUrl != null ? '${AppLink.baseUrl}$imageUrl' : null;
+    String? image = imageUrl != null ? '${AppLink.baseUrl}/upload$imageUrl' : null;
 
     // List<String> images = [];
     // if (item['product_image'] != null && item['product_image'].isNotEmpty) {
@@ -77,9 +79,17 @@ class CartItem extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: isDark ? AppColors.surface : AppColors.surfaceLight,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(
+            color: isDark ? AppColors.border : AppColors.borderLight),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Row(
         children: [
@@ -88,17 +98,20 @@ class CartItem extends StatelessWidget {
             width: 80,
             height: 80,
             decoration: BoxDecoration(
-              color: AppColors.background,
+              color: isDark ? AppColors.background : AppColors.backgroundLight,
               borderRadius: BorderRadius.circular(8),
               image: imageUrl != null
                   ? DecorationImage(
-                      image: NetworkImage('${AppLink.baseUrl}$imageUrl'),
+                      image: NetworkImage('${AppLink.baseUrl}/upload$imageUrl'),
                       fit: BoxFit.cover,
                     )
                   : null,
             ),
             child: imageUrl == null
-                ? Icon(Icons.image, color: AppColors.textSecondary)
+                ? Icon(Icons.image,
+                    color: isDark
+                        ? AppColors.textSecondary
+                        : AppColors.textSecondaryLight)
                 : null,
           ),
           const SizedBox(width: 12),
@@ -115,6 +128,9 @@ class CartItem extends StatelessWidget {
                         name,
                         style: AppTextStyles.bodyMedium.copyWith(
                           fontWeight: FontWeight.w600,
+                          color: isDark
+                              ? AppColors.textPrimary
+                              : AppColors.textPrimaryLight,
                         ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -136,7 +152,9 @@ class CartItem extends StatelessWidget {
                 Text(
                   '\$$price each',
                   style: AppTextStyles.bodySmall.copyWith(
-                    color: AppColors.textSecondary,
+                    color: isDark
+                        ? AppColors.textSecondary
+                        : AppColors.textSecondaryLight,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -146,7 +164,10 @@ class CartItem extends StatelessWidget {
                     // Quantity Controls
                     Container(
                       decoration: BoxDecoration(
-                        border: Border.all(color: AppColors.border),
+                        border: Border.all(
+                            color: isDark
+                                ? AppColors.border
+                                : AppColors.borderLight),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Row(
@@ -160,7 +181,9 @@ class CartItem extends StatelessWidget {
                                 size: 16,
                                 color: quantity > 1
                                     ? AppColors.textPrimary
-                                    : AppColors.textSecondary,
+                                    : (isDark
+                                        ? AppColors.textSecondary
+                                        : AppColors.textSecondaryLight),
                               ),
                             ),
                           ),
@@ -170,6 +193,9 @@ class CartItem extends StatelessWidget {
                               quantity.toString(),
                               style: AppTextStyles.bodyMedium.copyWith(
                                 fontWeight: FontWeight.w600,
+                                color: isDark
+                                    ? AppColors.textPrimary
+                                    : AppColors.textPrimaryLight,
                               ),
                             ),
                           ),
@@ -180,7 +206,7 @@ class CartItem extends StatelessWidget {
                               child: Icon(
                                 Icons.add,
                                 size: 16,
-                                color: AppColors.textPrimary,
+                                color: AppColors.primary,
                               ),
                             ),
                           ),

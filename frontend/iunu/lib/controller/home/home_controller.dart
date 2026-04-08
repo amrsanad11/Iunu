@@ -117,6 +117,154 @@ import 'package:get/get.dart';
 //   }
 // }
 
+// class HomeController extends GetxController {
+//   HomeData homeData = HomeData(Get.find());
+
+//   StatusRequest statusRequest = StatusRequest.none;
+
+//   List banners = [];
+//   Map<String, dynamic>? bannersData;
+//   List categories = [];
+//   Map<String, dynamic>? categoriesData;
+//   List featuredProducts = [];
+//   Map<String, dynamic>? featuredProductsData;
+
+//   int currentBannerIndex = 0;
+//   bool _isLoading = false;
+
+//   @override
+//   void onInit() {
+//     super.onInit();
+//     loadHomeData();
+//     update();
+//   }
+
+//   Future<void> loadHomeData() async {
+//     // Prevent recursive calls
+//     if (_isLoading) {
+//       print('Already loading home data, skipping...');
+//       return;
+//     }
+
+//     try {
+//       _isLoading = true;
+//       statusRequest = StatusRequest.loading;
+//       update();
+
+//       // Load all home data in parallel with timeout protection
+//       await Future.wait(
+//         [loadBanners(), loadCategories(), loadFeaturedProducts()],
+//         eagerError: true, // Stop on first error
+//       ).timeout(
+//         const Duration(seconds: 30),
+//         onTimeout: () {
+//           print('Home data loading timed out');
+//           statusRequest = StatusRequest.timeout;
+//           update();
+//           return <void>[];
+//         },
+//       );
+
+//       statusRequest = StatusRequest.success;
+//       update();
+//     } catch (e) {
+//       print('Error loading home data');
+//       statusRequest = StatusRequest.failure;
+//       update();
+//     } finally {
+//       _isLoading = false;
+//       // update();
+//     }
+//     // update();
+//   }
+
+//   Future<void> loadBanners() async {
+//     try {
+//       var response = await homeData.getBanners();
+//       // print("response: $response");
+//       var status = handlingData(response);
+//       // print("status: $status");
+//       if (status == StatusRequest.success) {
+//         if (response['status'] == 'success') {
+//           banners = response['data']['banners'] ?? [];
+//           bannersData = response['data'];
+//           // print("banners: $banners");
+//           // print('${AppLink.baseUrl}${banners[1]['image_url']}');
+//         }
+//       } else {
+//         print('Failed to load banners: $status');
+//       }
+//     } catch (e) {
+//       print('Error loading banners: $e');
+//       // Don't throw - let the app continue with empty banners
+//     }
+//   }
+
+//   Future<void> loadCategories() async {
+//     try {
+//       var response = await homeData.getCategories();
+//       var status = handlingData(response);
+//       if (status == StatusRequest.success) {
+//         if (response['status'] == 'success') {
+//           categories = response['data']['categories'] ?? [];
+//         }
+//       } else {
+//         print('Failed to load categories: $status');
+//       }
+//     } catch (e) {
+//       print('Error loading categories: $e');
+//       // Don't throw - let the app continue with empty categories
+//     }
+//   }
+
+//   Future<void> loadFeaturedProducts() async {
+//     try {
+//       var response = await homeData.getFeaturedProducts(limit: 10);
+//       var status = handlingData(response);
+
+//       if (status == StatusRequest.success) {
+//         if (response['status'] == 'success') {
+//           featuredProducts = response['data'] ?? [];
+//           // print("featuredProducts: $featuredProducts");
+//         }
+//       } else {
+//         print('Failed to load featured products: $status');
+//       }
+//     } catch (e) {
+//       print('Error loading featured products: $e');
+//       // Don't throw - let the app continue with empty products
+//     }
+//   }
+
+//   void onBannerChanged(int index) {
+//     currentBannerIndex = index;
+//     update();
+//   }
+
+//   void goToCategory(String categoryId) {
+//     Get.to(CategroesFromHome(), arguments: {'categoryId': categoryId});
+//   }
+
+//   void goToProduct(String productId, Map<String, dynamic>? product) {
+//     Get.toNamed(
+//       '/product',
+//       arguments: {'productId': productId, 'product': product},
+//     );
+//   }
+
+//   void goToSearch() {
+//     Get.toNamed('/search');
+//   }
+
+//   void goToCart() {
+//     Get.toNamed('/cart');
+//   }
+
+//   Future<void> refresh() async {
+//     await loadHomeData();
+//   }
+// }
+
 class HomeController extends GetxController {
   HomeData homeData = HomeData(Get.find());
 
@@ -124,121 +272,95 @@ class HomeController extends GetxController {
 
   List banners = [];
   Map<String, dynamic>? bannersData;
+
   List categories = [];
   Map<String, dynamic>? categoriesData;
+
   List featuredProducts = [];
   Map<String, dynamic>? featuredProductsData;
 
   int currentBannerIndex = 0;
+
   bool _isLoading = false;
+  bool _hasLoadedOnce = false; // ✅ prevent duplicate API calls
 
   @override
   void onInit() {
     super.onInit();
     loadHomeData();
-    update();
   }
 
   Future<void> loadHomeData() async {
-    // Prevent recursive calls
-    if (_isLoading) {
-      print('Already loading home data, skipping...');
-      return;
-    }
+    // ✅ prevent duplicate calls
+    if (_isLoading || _hasLoadedOnce) return;
+
+    _isLoading = true;
+    _hasLoadedOnce = true;
 
     try {
-      _isLoading = true;
       statusRequest = StatusRequest.loading;
-      update();
+      update(['home']); // optional ID-based update
 
-      // Load all home data in parallel with timeout protection
-      await Future.wait(
-        [loadBanners(), loadCategories(), loadFeaturedProducts()],
-        eagerError: true, // Stop on first error
-      ).timeout(
-        const Duration(seconds: 30),
-        onTimeout: () {
-          print('Home data loading timed out');
-          statusRequest = StatusRequest.timeout;
-          update();
-          return <void>[];
-        },
-      );
+      await Future.wait([
+        loadBanners(),
+        loadCategories(),
+        loadFeaturedProducts(),
+      ]);
 
       statusRequest = StatusRequest.success;
-      update();
+      update(['home']);
     } catch (e) {
-      print('Error loading home data');
+      print('Home error: $e');
       statusRequest = StatusRequest.failure;
-      update();
+      update(['home']);
     } finally {
       _isLoading = false;
-      // update();
     }
-    // update();
   }
 
   Future<void> loadBanners() async {
     try {
-      var response = await homeData.getBanners();
-      // print("response: $response");
-      var status = handlingData(response);
-      // print("status: $status");
-      if (status == StatusRequest.success) {
-        if (response['status'] == 'success') {
-          banners = response['data']['banners'] ?? [];
-          bannersData = response['data'];
-          // print("banners: $banners");
-          // print('${AppLink.baseUrl}${banners[1]['image_url']}');
-        }
-      } else {
-        print('Failed to load banners: $status');
+      final response = await homeData.getBanners();
+
+      if (handlingData(response) == StatusRequest.success &&
+          response['status'] == 'success') {
+        banners = response['data']['banners'] ?? [];
+        bannersData = response['data'];
       }
     } catch (e) {
       print('Error loading banners: $e');
-      // Don't throw - let the app continue with empty banners
     }
   }
 
   Future<void> loadCategories() async {
     try {
-      var response = await homeData.getCategories();
-      var status = handlingData(response);
-      if (status == StatusRequest.success) {
-        if (response['status'] == 'success') {
-          categories = response['data']['categories'] ?? [];
-        }
-      } else {
-        print('Failed to load categories: $status');
+      final response = await homeData.getCategories();
+
+      if (handlingData(response) == StatusRequest.success &&
+          response['status'] == 'success') {
+        categories = response['data']['categories'] ?? [];
       }
     } catch (e) {
       print('Error loading categories: $e');
-      // Don't throw - let the app continue with empty categories
     }
   }
 
   Future<void> loadFeaturedProducts() async {
     try {
-      var response = await homeData.getFeaturedProducts(limit: 10);
-      var status = handlingData(response);
+      final response = await homeData.getFeaturedProducts(limit: 10);
 
-      if (status == StatusRequest.success) {
-        if (response['status'] == 'success') {
-          featuredProducts = response['data'] ?? [];
-          // print("featuredProducts: $featuredProducts");
-        }
-      } else {
-        print('Failed to load featured products: $status');
+      if (handlingData(response) == StatusRequest.success &&
+          response['status'] == 'success') {
+        featuredProducts = response['data'] ?? [];
       }
     } catch (e) {
-      print('Error loading featured products: $e');
-      // Don't throw - let the app continue with empty products
+      print('Error loading products: $e');
     }
   }
 
   void onBannerChanged(int index) {
     currentBannerIndex = index;
-    update();
+    update(['home']);
   }
 
   void goToCategory(String categoryId) {
@@ -252,15 +374,14 @@ class HomeController extends GetxController {
     );
   }
 
-  void goToSearch() {
-    Get.toNamed('/search');
-  }
+  void goToSearch() => Get.toNamed('/search');
 
-  void goToCart() {
-    Get.toNamed('/cart');
-  }
+  void goToCart() => Get.toNamed('/cart');
 
   Future<void> refresh() async {
+    // reset state for manual refresh
+    _hasLoadedOnce = false;
+    _isLoading = false;
     await loadHomeData();
   }
 }

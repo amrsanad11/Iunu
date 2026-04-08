@@ -1,9 +1,10 @@
 # apps/plaza_customer/auth/send_otp.py
 from fastapi import APIRouter, Depends, status, HTTPException
-from schemas.schemas_customer.auth.send_otp import SendOTPRequest, SendOTPSuccess
-from sqlalchemy.orm import Session
-from models.user import Users
-from database import get_db
+from schemas.customer.auth.send_otp import SendOTPRequest, SendOTPSuccess
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+from models.postgresql.users import Users
+from databases_connection.postgres_db import get_db
 from datetime import datetime, timedelta
 import random
 
@@ -18,14 +19,16 @@ def generate_otp() -> str:
 @router.post('/', response_model=SendOTPSuccess)
 async def send_otp(
     data: SendOTPRequest,
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     # Find user by email or phone
     user = None
     if data.email:
-        user = db.query(Users).filter(Users.email == data.email).first()
+        result = await db.execute(select(Users).filter(Users.email == data.email))
+        user = result.scalar_one_or_none()
     elif data.phone:
-        user = db.query(Users).filter(Users.phone == data.phone).first()
+        result = await db.execute(select(Users).filter(Users.phone == data.phone))
+        user = result.scalar_one_or_none()
 
     if not user:
         raise HTTPException(
@@ -40,7 +43,7 @@ async def send_otp(
     # Update user with new OTP
     user.otp_code = otp_code
     user.otp_expires_at = otp_expires_at
-    db.commit()
+    await db.commit()
 
     # TODO: Send OTP via email/SMS
     # For now, print to console (remove in production)

@@ -1,11 +1,12 @@
 # apps/plaza_customer/payment/checkout.py
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session
-from models.user import Users
-from models.order import Orders
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+from models.postgresql.users import Users
+from models.postgresql.orders import Orders
 from core.dependencies import get_current_active_user
 from core.payment.factory import PaymentFactory
-from database import get_db
+from databases_connection.postgres_db import get_db
 from decimal import Decimal
 from typing import Literal
 import json
@@ -18,15 +19,16 @@ async def create_payment(
     order_id: str,
     payment_method: Literal["paymob", "stripe", "tabby", "tamara", "wallet"],
     current_user: Users = Depends(get_current_active_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Create payment for order"""
 
     # Get order
-    order = db.query(Orders).filter(
+    result = await db.execute(select(Orders).filter(
         Orders.id == order_id,
         Orders.customer_id == current_user.id
-    ).first()
+    ))
+    order = result.scalar_one_or_none()
 
     if not order:
         raise HTTPException(
@@ -42,7 +44,7 @@ async def create_payment(
 
     # Prepare customer info
     customer_info = {
-        "user_id": current_user.id,
+        "user_id": str(current_user.id),
         "email": current_user.email,
         "phone": current_user.phone,
         "name": current_user.full_name,
@@ -73,7 +75,7 @@ async def create_payment(
         if result.get("payment_id"):
             order.payment_transaction_id = result["payment_id"]
 
-        db.commit()
+        await db.commit()
 
         return {
             "status": "success",
@@ -92,14 +94,15 @@ async def create_payment(
 async def verify_payment(
     order_id: str,
     current_user: Users = Depends(get_current_active_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Verify payment status"""
 
-    order = db.query(Orders).filter(
+    result = await db.execute(select(Orders).filter(
         Orders.id == order_id,
         Orders.customer_id == current_user.id
-    ).first()
+    ))
+    order = result.scalar_one_or_none()
 
     if not order:
         raise HTTPException(
@@ -124,7 +127,7 @@ async def verify_payment(
         elif result["status"] == "failed":
             order.payment_status = "failed"
 
-        db.commit()
+        await db.commit()
 
         return {
             "status": "success",
@@ -148,17 +151,18 @@ async def verify_payment(
 @router.get('/methods')
 async def get_payment_methods(
     current_user: Users = Depends(get_current_active_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Get available payment methods"""
 
     # Get user's wallet balance
-    from models.wallet import Wallets
-    wallet = db.query(Wallets).filter(
+    from models.postgresql.wallets import Wallets
+    result = await db.execute(select(Wallets).filter(
         Wallets.user_id == current_user.id
-    ).first()
+    ))
+    wallet = result.scalar_one_or_none()
 
-    wallet_balance = float(wallet.balance) if wallet else 0.0
+    wallet_balance = float(wallet.balance) if wallet else 0.0 #type: ignore
 
     methods = [
         {

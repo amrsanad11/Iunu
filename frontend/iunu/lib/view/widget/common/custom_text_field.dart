@@ -53,20 +53,30 @@ class CustomTextField extends StatelessWidget {
       maxLength: maxLength,
       inputFormatters: inputFormatters,
       enabled: enabled,
-      style: AppTextStyles.bodyMedium,
+      style: TextStyle(
+        color: Theme.of(context).brightness == Brightness.dark
+            ? AppColors.textPrimary
+            : AppColors.textPrimaryLight,
+      ),
       decoration: InputDecoration(
         hintText: hintText,
         labelText: labelText,
-        hintStyle: AppTextStyles.bodyMedium.copyWith(
-          color: AppColors.textSecondary,
+        hintStyle: TextStyle(
+          color: Theme.of(context).brightness == Brightness.dark
+              ? AppColors.textSecondary
+              : AppColors.textSecondaryLight,
         ),
-        labelStyle: AppTextStyles.bodyMedium.copyWith(
-          color: AppColors.textSecondary,
+        labelStyle: TextStyle(
+          color: Theme.of(context).brightness == Brightness.dark
+              ? AppColors.surfaceLight
+              : AppColors.background,
         ),
         suffixIcon: suffixIcon,
         prefixIcon: prefixIcon,
         filled: true,
-        fillColor: AppColors.surface,
+        fillColor: Theme.of(context).brightness == Brightness.dark
+            ? AppColors.surface
+            : AppColors.surfaceLight,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: AppColors.border),

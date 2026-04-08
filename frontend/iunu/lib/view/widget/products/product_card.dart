@@ -63,7 +63,11 @@ class ProductCard extends StatelessWidget {
     String? imageUrl = images.isNotEmpty
         ? images.first.replaceAll(RegExp(r'[\[\]"]'), '')
         : null;
-    String? image = imageUrl != null ? '${AppLink.baseUrl}$imageUrl' : null;
+    String? image = imageUrl != null
+        ? '${AppLink.baseUrl}/upload$imageUrl'
+        : null;
+    // print("image $image");
+    // print("imageUrl $imageUrl");
 
     // List<String> images = [];
     // if (product['images'] != null && product['images'].isNotEmpty) {
@@ -80,23 +84,32 @@ class ProductCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
+        padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: Theme.of(context).brightness == Brightness.dark
+              ? AppColors.surface
+              : AppColors.surfaceLight,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(
+            color: Theme.of(context).brightness == Brightness.dark
+                ? AppColors.border
+                : AppColors.borderLight,
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Product Image
             Expanded(
-              flex: 3,
+              flex: 2,
               child: Stack(
                 children: [
                   Container(
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      color: AppColors.background,
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? AppColors.background
+                          : AppColors.backgroundLight,
                       borderRadius: const BorderRadius.vertical(
                         top: Radius.circular(12),
                       ),
@@ -116,20 +129,25 @@ class ProductCard extends StatelessWidget {
                               ),
                               errorWidget: (context, url, error) => Icon(
                                 Icons.image_not_supported,
-                                color: AppColors.textSecondary,
+                                color: Theme.of(context).brightness == Brightness.dark
+                                    ? AppColors.textSecondary
+                                    : AppColors.textSecondaryLight,
                                 size: 40,
                               ),
                             ),
                           )
                         : Icon(
                             Icons.image,
-                            color: AppColors.textSecondary,
+                            color: Theme.of(context).brightness == Brightness.dark
+                                ? AppColors.textSecondary
+                                : AppColors.textSecondaryLight,
                             size: 40,
                           ),
                   ),
                   Positioned(
-                    top: 8,
-                    right: 8,
+                    bottom: 6,
+                    // top: 8,
+                    right: 6,
                     child: GetBuilder<WishlistController>(
                       builder: (controller) {
                         return InkWell(
@@ -138,13 +156,15 @@ class ProductCard extends StatelessWidget {
                           child: Container(
                             padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(
-                                0.2,
-                              ), // شفافية خفيفة
+                              color: Theme.of(context).brightness == Brightness.dark
+                                  ? Colors.white.withOpacity(0.2)
+                                  : Colors.black.withOpacity(0.1),
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withOpacity(0.05),
+                                  color: Theme.of(context).brightness == Brightness.dark
+                                      ? Colors.black.withOpacity(0.05)
+                                      : Colors.black.withOpacity(0.1),
                                   blurRadius: 6,
                                   offset: Offset(0, 2),
                                 ),
@@ -156,7 +176,9 @@ class ProductCard extends StatelessWidget {
                                   : Icons.favorite_border,
                               color: controller.isWishlist(product['id'])
                                   ? Colors.redAccent
-                                  : Colors.white,
+                                  : (Theme.of(context).brightness == Brightness.dark
+                                      ? Colors.white
+                                      : Colors.black),
                               size: 24,
                             ),
                           ),
@@ -169,7 +191,9 @@ class ProductCard extends StatelessWidget {
                     Positioned.fill(
                       child: Container(
                         decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.5),
+                          color: Theme.of(context).brightness == Brightness.dark
+                              ? Colors.black.withOpacity(0.5)
+                              : Colors.white.withOpacity(0.7),
                           borderRadius: const BorderRadius.vertical(
                             top: Radius.circular(12),
                           ),
@@ -178,7 +202,9 @@ class ProductCard extends StatelessWidget {
                           child: Text(
                             'Out of Stock',
                             style: AppTextStyles.labelLarge.copyWith(
-                              color: Colors.white,
+                              color: Theme.of(context).brightness == Brightness.dark
+                                  ? Colors.white
+                                  : Colors.black,
                             ),
                           ),
                         ),
@@ -203,21 +229,13 @@ class ProductCard extends StatelessWidget {
                           name,
                           style: AppTextStyles.bodyMedium.copyWith(
                             fontWeight: FontWeight.w600,
+                            color: Theme.of(context).brightness == Brightness.dark
+                                ? AppColors.textPrimary
+                                : AppColors.textPrimaryLight,
                           ),
-                          maxLines: 2,
+                          maxLines: 3,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        // const Spacer(),
-                        // if (showFavorite)
-                        //   IconButton(
-                        //     icon: Icon(
-                        //       isFavorite
-                        //           ? Icons.favorite
-                        //           : Icons.favorite_border,
-                        //       color: isFavorite ? Colors.red : Colors.grey,
-                        //     ),
-                        //     onPressed: onFavorite,
-                        //   ),
                       ],
                     ),
                     // Rating
@@ -228,29 +246,73 @@ class ProductCard extends StatelessWidget {
                           const SizedBox(width: 4),
                           Text(
                             rating.toStringAsFixed(1),
-                            style: AppTextStyles.bodySmall,
+                            style: AppTextStyles.bodySmall.copyWith(
+                              color: Theme.of(context).brightness == Brightness.dark
+                                  ? AppColors.textSecondary
+                                  : AppColors.textSecondaryLight,
+                            ),
                           ),
                         ],
                       ),
                     // Price and Add to Cart
-                    Row(
+                    Column(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('\$$price', style: AppTextStyles.priceSmall),
+                        // Text(
+                        //   product['short_description'] ?? '',
+                        //   style: AppTextStyles.bodySmall,
+                        //   maxLines: 2,
+                        //   overflow: TextOverflow.ellipsis
+                        // ),
+                        // SizedBox(height: 8),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Text(
+                              '\$$price',
+                              // style: AppTextStyles.priceSmall,
+                              style: AppTextStyles.bodyLarge.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: Theme.of(context).brightness == Brightness.dark
+                                    ? Colors.white
+                                    : Colors.black,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+
                         if (showAddToCart && inStock && onAddToCart != null)
                           InkWell(
                             onTap: onAddToCart,
                             child: Container(
-                              padding: const EdgeInsets.all(6),
+                              width: 200,
+                              // height: 24,
+                              padding: const EdgeInsets.all(2),
                               decoration: BoxDecoration(
-                                color: AppColors.primary,
+                                color: Theme.of(context).brightness == Brightness.dark
+                                    ? AppColors.surface
+                                    : AppColors.primary,
                                 borderRadius: BorderRadius.circular(8),
+                                border: Theme.of(context).brightness == Brightness.dark
+                                    ? Border.all(color: AppColors.primary, width: 1)
+                                    : null,
                               ),
-                              child: Icon(
-                                Icons.add_shopping_cart,
-                                size: 16,
-                                color: Colors.white,
+                              child: Text(
+                                'Add to Cart',
+                                style: AppTextStyles.labelMedium.copyWith(
+                                  color: Theme.of(context).brightness == Brightness.dark
+                                      ? AppColors.primary
+                                      : Colors.white,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                textAlign: TextAlign.center,
                               ),
+                              // Icon(
+                              //   Icons.add_shopping_cart,
+                              //   size: 16,
+                              //   color: Colors.white,
+                              // ),
                             ),
                           ),
                       ],

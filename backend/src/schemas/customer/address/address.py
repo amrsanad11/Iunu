@@ -3,6 +3,7 @@ from pydantic import BaseModel
 from typing import Optional, List, Literal
 from datetime import datetime
 import decimal
+from uuid import UUID
 
 
 class CreateAddressRequest(BaseModel):
@@ -11,7 +12,7 @@ class CreateAddressRequest(BaseModel):
     street: str
     city: str
     country: str
-    label: Optional[str] = "Home"  # Home, Work, etc.
+    label: Optional[str] = "Home"  # Home, Work, etc. 
     state: Optional[str] = None
     postal_code: Optional[str] = None
     latitude: Optional[decimal.Decimal] = None
@@ -36,8 +37,8 @@ class UpdateAddressRequest(BaseModel):
 
 
 class AddressResponse(BaseModel):
-    id: str
-    user_id: str
+    id: UUID
+    user_id: UUID
     full_name: str
     phone: str
     street: str

@@ -1,12 +1,22 @@
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 import datetime
-from sqlalchemy import CHAR, DateTime, Text, String, Enum, Index, text, Text, Boolean
-from sqlalchemy.dialects.postgresql import INTEGER
-from sqlalchemy.dialects.postgresql import NUMERIC
+from sqlalchemy import DateTime, Text, String, Enum, Index, text, Boolean
+from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import INTEGER, NUMERIC
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.schema import ForeignKeyConstraint
 from .base import Base
 from sqlalchemy import func
+if TYPE_CHECKING:
+    from .addresses import Addresses
+    from .carts import Carts
+    from .notifications import Notifications
+    from .orders import Orders
+    from .products import Products
+    from .wallets import Wallets
+    from .orderstatushistory import OrderStatusHistory
+    from .reviews import Reviews
+    from .wishlists import Wishlists
 
 
 class Users(Base):
@@ -19,10 +29,9 @@ class Users(Base):
         Index('idx_users_phone', 'phone', unique=True),
     )
 
-    id: Mapped[str] = mapped_column(CHAR(36), primary_key=True)
+    id: Mapped[str] = mapped_column(UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()"))
     full_name: Mapped[str] = mapped_column(String(255), nullable=False)
-    role: Mapped[str] = mapped_column(Enum('customer', 'seller', 'delivery',
-                                      'admin', 'super_admin'), nullable=False, server_default=text("'customer'"))
+    role: Mapped[str] = mapped_column(Enum('customer', 'admin', name='user_role'), nullable=False, server_default=text("'customer'"))
     created_at: Mapped[datetime.datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=text('NOW()'))
     email: Mapped[Optional[str]] = mapped_column(String(255))
@@ -30,13 +39,13 @@ class Users(Base):
     password_hash: Mapped[Optional[str]] = mapped_column(String(255))
     avatar_url: Mapped[Optional[str]] = mapped_column(String(500))
     is_active: Mapped[Optional[bool]] = mapped_column(
-        Boolean, server_default=text('1'))
+        Boolean, server_default=text('TRUE'))
     is_verified: Mapped[Optional[bool]] = mapped_column(
-        Boolean, server_default=text('0'))
+        Boolean, server_default=text('FALSE'))
     email_verified: Mapped[Optional[bool]] = mapped_column(
-        Boolean, server_default=text('0'))
+        Boolean, server_default=text('FALSE'))
     phone_verified: Mapped[Optional[bool]] = mapped_column(
-        Boolean, server_default=text('0'))
+        Boolean, server_default=text('FALSE'))
     google_id: Mapped[Optional[str]] = mapped_column(String(255))
     apple_id: Mapped[Optional[str]] = mapped_column(String(255))
     facebook_id: Mapped[Optional[str]] = mapped_column(String(255))

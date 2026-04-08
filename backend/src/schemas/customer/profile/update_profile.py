@@ -3,15 +3,16 @@ from typing import Optional
 from datetime import datetime
 from pydantic import EmailStr
 from typing import Literal
+import uuid
 
 
 class UpdateProfileRequest(BaseModel):
-    user_id: int
+    # user_id: uuid.UUID
     phone_number: Optional[str] = None
     email: Optional[EmailStr] = None
     # username : Optional[str] = None
     full_name: Optional[str] = None
-    avatar_url: Optional[str] = None
+    # avatar_url: Optional[str] = None
 
 
 class UpdateProfileResponse(BaseModel):
@@ -21,7 +22,7 @@ class UpdateProfileResponse(BaseModel):
     avatar_url: Optional[str] = None
     created_at: datetime
     updated_at: Optional[datetime] = None
-    user_id: Optional[int] = None
+    user_id: Optional[str] = None
     # username : Optional[str] = None
     role: Optional[str] = None
     is_active: Optional[int] = None
@@ -48,7 +49,7 @@ class UpdateProfileResponse(BaseModel):
 
 class UpdateProfileSuccess(BaseModel):
     status: Literal["success"]
-    message: Literal["Profile successful"]
+    message: Literal["Profile updated successfully"]
     data: UpdateProfileResponse
 
 class UpdateProfileFailed(BaseModel):

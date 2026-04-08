@@ -14,7 +14,9 @@ class VerifyCodeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? AppColors.background
+          : AppColors.backgroundLight,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -68,11 +70,19 @@ class VerifyCodeScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                       fieldHeight: 56,
                       fieldWidth: 48,
-                      activeFillColor: AppColors.surface,
-                      inactiveFillColor: AppColors.surface,
-                      selectedFillColor: AppColors.surface,
+                      activeFillColor: Theme.of(context).brightness == Brightness.dark
+                          ? AppColors.surface
+                          : AppColors.surfaceLight,
+                      inactiveFillColor: Theme.of(context).brightness == Brightness.dark
+                          ? AppColors.surface
+                          : AppColors.surfaceLight,
+                      selectedFillColor: Theme.of(context).brightness == Brightness.dark
+                          ? AppColors.surface
+                          : AppColors.surfaceLight,
                       activeColor: AppColors.primary,
-                      inactiveColor: AppColors.border,
+                      inactiveColor: Theme.of(context).brightness == Brightness.dark
+                          ? AppColors.border
+                          : AppColors.borderLight,
                       selectedColor: AppColors.primary,
                     ),
                     cursorColor: AppColors.primary,

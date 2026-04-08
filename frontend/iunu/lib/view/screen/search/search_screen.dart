@@ -16,7 +16,9 @@ class SearchScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? AppColors.background
+          : AppColors.backgroundLight,
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         elevation: 0,
@@ -24,14 +26,20 @@ class SearchScreen extends StatelessWidget {
           builder: (controller) => TextField(
             controller: controller.searchTextController,
             autofocus: true,
-            style: const TextStyle(color: Colors.white),
+            style: TextStyle(color: Theme.of(context).brightness == Brightness.dark
+                ? AppColors.textPrimary
+                : AppColors.textPrimaryLight),
             decoration: InputDecoration(
               hintText: 'Search products...',
-              hintStyle: TextStyle(color: Colors.white.withOpacity(0.7)),
+              hintStyle: TextStyle(color: Theme.of(context).brightness == Brightness.dark
+                  ? AppColors.textSecondary
+                  : AppColors.textSecondaryLight),
               border: InputBorder.none,
               suffixIcon: controller.searchTextController.text.isNotEmpty
                   ? IconButton(
-                      icon: const Icon(Icons.clear, color: Colors.white),
+                      icon: Icon(Icons.clear, color: Theme.of(context).brightness == Brightness.dark
+                          ? AppColors.textSecondary
+                          : AppColors.textSecondaryLight),
                       onPressed: controller.clearSearch,
                     )
                   : null,
@@ -101,7 +109,7 @@ class SearchScreen extends StatelessWidget {
           }
 
           // Show initial state
-          return _buildInitialState();
+          return _buildInitialState(context);
         },
       ),
     );
@@ -116,11 +124,17 @@ class SearchScreen extends StatelessWidget {
         return ListTile(
           leading: Icon(
             Icons.search,
-            color: const Color.fromARGB(255, 249, 251, 253),
+            color: Theme.of(context).brightness == Brightness.dark
+                ? AppColors.textSecondary
+                : AppColors.textSecondaryLight,
           ),
           title: Text(
             suggestion,
-            style: const TextStyle(color: Color.fromARGB(255, 249, 251, 253)),
+            style: TextStyle(
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? AppColors.textPrimary
+                  : AppColors.textPrimaryLight,
+            ),
           ),
           onTap: () => controller.selectSuggestion(suggestion),
         );
@@ -128,7 +142,7 @@ class SearchScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildInitialState() {
+  Widget _buildInitialState(BuildContext context) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -136,18 +150,20 @@ class SearchScreen extends StatelessWidget {
           Icon(
             Icons.search,
             size: 80,
-            color: AppColors.textSecondary.withOpacity(0.5),
+            color: AppColors.getTextSecondaryColor(context).withOpacity(0.5),
           ),
           const SizedBox(height: 16),
           Text(
             'Search for products',
-            style: AppTextStyles.h3.copyWith(color: AppColors.textSecondary),
+            style: AppTextStyles.h3.copyWith(
+              color: AppColors.getTextPrimaryColor(context),
+            ),
           ),
           const SizedBox(height: 8),
           Text(
             'Enter keywords to find what you\'re looking for',
             style: AppTextStyles.bodyMedium.copyWith(
-              color: AppColors.textSecondary,
+              color: AppColors.getTextSecondaryColor(context),
             ),
             textAlign: TextAlign.center,
           ),

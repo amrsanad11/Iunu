@@ -3,20 +3,21 @@ from pydantic import BaseModel
 from typing import Optional, List, Literal
 from datetime import datetime
 import decimal
+import uuid
 
 
 class CartItemData(BaseModel):
     """Individual cart item"""
 
-    product_id: str
-    variant_id: Optional[str] = None
+    product_id: uuid.UUID
+    variant_id: Optional[uuid.UUID] = None
     quantity: int
     price: decimal.Decimal
 
 
 class AddToCartRequest(BaseModel):
-    product_id: str
-    variant_id: Optional[str] = None
+    product_id: uuid.UUID
+    variant_id: Optional[uuid.UUID] = None
     quantity: int = 1
 
 
@@ -25,10 +26,10 @@ class UpdateCartItemRequest(BaseModel):
 
 
 class CartItemResponse(BaseModel):
-    product_id: str
+    product_id: uuid.UUID
     product_name: str
     product_image: Optional[str] = None
-    variant_id: Optional[str] = None
+    variant_id: Optional[uuid.UUID] = None
     variant_name: Optional[str] = None
     quantity: int
     price: decimal.Decimal
@@ -37,8 +38,8 @@ class CartItemResponse(BaseModel):
 
 
 class CartResponse(BaseModel):
-    id: str
-    user_id: str
+    id: uuid.UUID
+    user_id: uuid.UUID
     items: List[CartItemResponse]
     total_items: int
     subtotal: decimal.Decimal

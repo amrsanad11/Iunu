@@ -4,15 +4,18 @@ from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 
 from alembic import context
-import sys
-import os
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')))
+# Import all models so Alembic can detect them for autogeneration
+from postgresql.base import Base
+from postgresql import (
+    addresses, banners, categories, carts, coupons, 
+    flashsales, notifications, orders, products, 
+    orderstatushistory, reviews, users, wallets, 
+    wallettransactions, wishlists
+)
 
-from ..postgresql import Base
-from ..postgresql import *
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
-config = context.config # type: ignore
+config = context.config
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.

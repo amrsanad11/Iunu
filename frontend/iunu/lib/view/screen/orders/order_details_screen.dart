@@ -1,3 +1,4 @@
+import 'package:iunu/apilinks.dart';
 import 'package:iunu/controller/orders/order_details_controller.dart';
 import 'package:iunu/core/class/handlingdataview.dart';
 import 'package:iunu/core/theme/app_colors.dart';
@@ -12,7 +13,9 @@ class OrderDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? AppColors.background
+          : AppColors.backgroundLight,
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         elevation: 0,
@@ -32,25 +35,25 @@ class OrderDetailsScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Order Info
-                      _buildOrderInfo(controller.order!),
+                      _buildOrderInfo(context, controller.order!),
                       const SizedBox(height: 24),
 
                       // Order Items
                       Text('Order Items', style: AppTextStyles.h3),
                       const SizedBox(height: 12),
                       ...((controller.order!['items'] as List?) ?? []).map(
-                        (item) => _buildOrderItem(item),
+                        (item) => _buildOrderItem(context, item),
                       ),
                       const SizedBox(height: 24),
 
                       // Delivery Address
                       Text('Delivery Address', style: AppTextStyles.h3),
                       const SizedBox(height: 12),
-                      _buildAddressCard(controller.order!['address']),
+                      _buildAddressCard(context, controller.order!['shipping_address']),
                       const SizedBox(height: 24),
 
                       // Order Summary
-                      _buildOrderSummary(controller.order!),
+                      _buildOrderSummary(context, controller.order!),
                       const SizedBox(height: 24),
 
                       // Action Buttons
@@ -79,13 +82,19 @@ class OrderDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildOrderInfo(Map<String, dynamic> order) {
+  Widget _buildOrderInfo(BuildContext context, Map<String, dynamic> order) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: Theme.of(context).brightness == Brightness.dark
+            ? AppColors.surface
+            : AppColors.surfaceLight,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(
+          color: Theme.of(context).brightness == Brightness.dark
+              ? AppColors.border
+              : AppColors.borderLight,
+        ),
       ),
       child: Column(
         children: [
@@ -94,7 +103,7 @@ class OrderDetailsScreen extends StatelessWidget {
             children: [
               Text('Order ID', style: AppTextStyles.bodyMedium),
               Text(
-                '#${order['id'].toString().substring(0, 8)}',
+                order['order_number'] ?? '#${order['id'].toString().substring(0, 8)}',
                 style: AppTextStyles.bodyMedium.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
@@ -120,7 +129,21 @@ class OrderDetailsScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('Order Date', style: AppTextStyles.bodyMedium),
-              Text(order['created_at'] ?? '', style: AppTextStyles.bodyMedium),
+              Text(
+                order['created_at']?.toString().split('.').first.replaceAll('T', ' ') ?? '', 
+                style: AppTextStyles.bodyMedium
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Payment Method', style: AppTextStyles.bodyMedium),
+              Text(
+                (order['payment_method'] ?? 'N/A').toString().toUpperCase(),
+                style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w600),
+              ),
             ],
           ),
         ],
@@ -128,14 +151,23 @@ class OrderDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildOrderItem(Map<String, dynamic> item) {
+  Widget _buildOrderItem(BuildContext context, Map<String, dynamic> item) {
+    String? imageUrl = item['product_image'];
+    String fullImageUrl = imageUrl != null ? '${AppLink.baseUrl}/upload$imageUrl' : '';
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: Theme.of(context).brightness == Brightness.dark
+            ? AppColors.surface
+            : AppColors.surfaceLight,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(
+          color: Theme.of(context).brightness == Brightness.dark
+              ? AppColors.border
+              : AppColors.borderLight,
+        ),
       ),
       child: Row(
         children: [
@@ -143,11 +175,13 @@ class OrderDetailsScreen extends StatelessWidget {
             width: 60,
             height: 60,
             decoration: BoxDecoration(
-              color: AppColors.background,
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? AppColors.background
+                  : AppColors.backgroundLight,
               borderRadius: BorderRadius.circular(8),
-              image: item['image_url'] != null
+              image: imageUrl != null
                   ? DecorationImage(
-                      image: NetworkImage(item['image_url']),
+                      image: NetworkImage(fullImageUrl),
                       fit: BoxFit.cover,
                     )
                   : null,
@@ -180,21 +214,27 @@ class OrderDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildAddressCard(Map<String, dynamic>? address) {
+  Widget _buildAddressCard(BuildContext context, Map<String, dynamic>? address) {
     if (address == null) return const SizedBox();
 
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: Theme.of(context).brightness == Brightness.dark
+            ? AppColors.surface
+            : AppColors.surfaceLight,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(
+          color: Theme.of(context).brightness == Brightness.dark
+              ? AppColors.border
+              : AppColors.borderLight,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            address['name'] ?? '',
+            address['full_name'] ?? '',
             style: AppTextStyles.bodyLarge.copyWith(
               fontWeight: FontWeight.w600,
             ),
@@ -205,7 +245,7 @@ class OrderDetailsScreen extends StatelessWidget {
             style: AppTextStyles.bodyMedium,
           ),
           Text(
-            '${address['state']} ${address['zip_code']}',
+            '${address['state']} ${address['country']}',
             style: AppTextStyles.bodyMedium,
           ),
           const SizedBox(height: 4),
@@ -215,20 +255,26 @@ class OrderDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildOrderSummary(Map<String, dynamic> order) {
+  Widget _buildOrderSummary(BuildContext context, Map<String, dynamic> order) {
     double subtotal =
-        double.tryParse(order['subtotal']?.toString() ?? '0') ?? 0;
-    double tax = double.tryParse(order['tax']?.toString() ?? '0') ?? 0;
+        double.tryParse(order['subtotal']?.toString() ?? '0') ?? 0.0;
+    double tax = double.tryParse(order['tax_amount']?.toString() ?? '0') ?? 0.0;
     double shipping =
-        double.tryParse(order['shipping']?.toString() ?? '0') ?? 0;
-    double total = double.tryParse(order['total']?.toString() ?? '0') ?? 0;
+        double.tryParse(order['shipping_cost']?.toString() ?? '0') ?? 0.0;
+    double total = double.tryParse(order['total_amount']?.toString() ?? '0') ?? 0.0;
 
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: Theme.of(context).brightness == Brightness.dark
+            ? AppColors.surface
+            : AppColors.surfaceLight,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(
+          color: Theme.of(context).brightness == Brightness.dark
+              ? AppColors.border
+              : AppColors.borderLight,
+        ),
       ),
       child: Column(
         children: [

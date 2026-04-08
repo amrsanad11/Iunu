@@ -50,25 +50,25 @@ class AppTextStyles {
     height: 1.3,
   );
 
-  // Body Text
+  // Body Text - Use primary text color (will be theme-aware when used with copyWith)
   static const TextStyle bodyLarge = TextStyle(
     fontSize: 16,
     fontWeight: FontWeight.normal,
-    color: AppColors.primary,
+    color: AppColors.textPrimary,
     height: 1.5,
   );
 
   static const TextStyle bodyMedium = TextStyle(
     fontSize: 14,
     fontWeight: FontWeight.normal,
-    color: AppColors.secondaryDark,
+    color: AppColors.textSecondary,
     height: 1.5,
   );
 
   static const TextStyle bodySmall = TextStyle(
     fontSize: 12,
     fontWeight: FontWeight.normal,
-    color: AppColors.secondaryDark,
+    color: AppColors.textSecondary,
     height: 1.4,
   );
 
@@ -76,21 +76,21 @@ class AppTextStyles {
   static const TextStyle labelLarge = TextStyle(
     fontSize: 14,
     fontWeight: FontWeight.w600,
-    color: AppColors.primary,
+    color: AppColors.textPrimary,
     letterSpacing: 0.1,
   );
 
   static const TextStyle labelMedium = TextStyle(
     fontSize: 12,
     fontWeight: FontWeight.w600,
-    color: AppColors.secondaryDark,
+    color: AppColors.textSecondary,
     letterSpacing: 0.5,
   );
 
   static const TextStyle labelSmall = TextStyle(
     fontSize: 11,
     fontWeight: FontWeight.w500,
-    color: AppColors.secondaryDark,
+    color: AppColors.textSecondary,
     letterSpacing: 0.5,
   );
 

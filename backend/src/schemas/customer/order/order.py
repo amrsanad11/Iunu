@@ -3,10 +3,10 @@ from pydantic import BaseModel
 from typing import Optional, List, Literal
 from datetime import datetime
 import decimal
-
+import uuid
 
 class OrderItemData(BaseModel):
-    product_id: str
+    product_id: uuid.UUID
     product_name: Optional[str] = None
     quantity: int
     price: Optional[decimal.Decimal] = None
@@ -14,7 +14,7 @@ class OrderItemData(BaseModel):
 
 
 class CreateOrderRequest(BaseModel):
-    address_id: str
+    address_id: uuid.UUID
     payment_method: Literal["paymob", "cod", "stripe", "tabby",
                             "tamara", "hyperpay", "paytabs", "fawry", "wallet"]
     coupon_code: Optional[str] = None
@@ -31,10 +31,10 @@ class ConfirmDeliveryRequest(BaseModel):
 
 
 class OrderItemResponse(BaseModel):
-    product_id: str
+    product_id: uuid.UUID
     product_name: Optional[str] = None
     product_image: Optional[str] = None
-    variant_id: Optional[str] = None
+    variant_id: Optional[uuid.UUID] = None
     variant_name: Optional[str] = None
     quantity: int
     price: decimal.Decimal
@@ -42,11 +42,11 @@ class OrderItemResponse(BaseModel):
 
 
 class OrderResponse(BaseModel):
-    id: str
+    id: uuid.UUID
     order_number: str
-    customer_id: str
-    seller_id: Optional[str] = None
-    delivery_agent_id: Optional[str] = None
+    customer_id: uuid.UUID
+    seller_id: Optional[uuid.UUID] = None
+    delivery_agent_id: Optional[uuid.UUID] = None
     status: str
     payment_method: str
     payment_status: str

@@ -1,16 +1,17 @@
 # apps/plaza_customer/notification/notifications.py
 from fastapi import APIRouter, Depends, status, HTTPException
-from schemas.schemas_customer.notification.notification import (
+from schemas.customer.notification.notification import (
     NotificationSuccess,
     NotificationListSuccess,
     NotificationResponse,
     NotificationListResponse,
 )
-from sqlalchemy.orm import Session
-from models.user import Users
-from models.notifications import Notifications
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select, update
+from models.postgresql.users import Users
+from models.postgresql.notifications import Notifications
 from core.dependencies import get_current_active_user
-from database import get_db
+from databases_connection.postgres_db import get_db
 from datetime import datetime
 
 router = APIRouter()
@@ -19,12 +20,15 @@ router = APIRouter()
 @router.get('/list', response_model=NotificationListSuccess)
 async def list_notifications(
     current_user: Users = Depends(get_current_active_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """List user notifications"""
-    notifications = db.query(Notifications).filter(
-        Notifications.user_id == current_user.id
-    ).order_by(Notifications.created_at.desc()).all()
+    result = await db.execute(
+        select(Notifications)
+        .filter(Notifications.user_id == current_user.id)
+        .order_by(Notifications.created_at.desc())
+    )
+    notifications = result.scalars().all()
 
     notifications_response = [
         NotificationResponse(
@@ -32,11 +36,11 @@ async def list_notifications(
             user_id=n.user_id,
             type=n.type,
             title=n.title,
-            message=n.message,
-            data=n.data,
-            is_read=n.is_read,
+            body=n.body,
+            data=n.data,  #type: ignore
+            is_read=n.is_read,  #type: ignore
             read_at=n.read_at,
-            created_at=n.created_at
+            created_at=n.created_at  #type: ignore
         ) for n in notifications
     ]
 
@@ -56,13 +60,14 @@ async def list_notifications(
 async def mark_as_read(
     notification_id: str,
     current_user: Users = Depends(get_current_active_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Mark notification as read"""
-    notification = db.query(Notifications).filter(
+    result = await db.execute(select(Notifications).filter(
         Notifications.id == notification_id,
         Notifications.user_id == current_user.id
-    ).first()
+    ))
+    notification = result.scalar_one_or_none()
 
     if not notification:
         raise HTTPException(
@@ -70,10 +75,10 @@ async def mark_as_read(
             detail="Notification not found"
         )
 
-    notification.is_read = 1
+    notification.is_read = 1 #type: ignore
     notification.read_at = datetime.utcnow()
-    db.commit()
-    db.refresh(notification)
+    await db.commit()
+    await db.refresh(notification)
 
     return NotificationSuccess(
         message="Notification marked as read",
@@ -82,11 +87,11 @@ async def mark_as_read(
             user_id=notification.user_id,
             type=notification.type,
             title=notification.title,
-            message=notification.message,
-            data=notification.data,
+            body=notification.body,
+            data=notification.data, #type: ignore
             is_read=notification.is_read,
             read_at=notification.read_at,
-            created_at=notification.created_at
+            created_at=notification.created_at #type: ignore
         )
     )
 
@@ -94,18 +99,16 @@ async def mark_as_read(
 @router.post('/mark-all-read')
 async def mark_all_as_read(
     current_user: Users = Depends(get_current_active_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Mark all notifications as read"""
-    db.query(Notifications).filter(
-        Notifications.user_id == current_user.id,
-        Notifications.is_read == 0
-    ).update({
-        "is_read": 1,
-        "read_at": datetime.utcnow()
-    })
+    await db.execute(
+        update(Notifications)
+        .where(Notifications.user_id == current_user.id, Notifications.is_read == 0)
+        .values(is_read=1, read_at=datetime.utcnow())
+    )
 
-    db.commit()
+    await db.commit()
 
     return {
         "status": "success",
@@ -117,13 +120,14 @@ async def mark_all_as_read(
 async def delete_notification(
     notification_id: str,
     current_user: Users = Depends(get_current_active_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Delete notification"""
-    notification = db.query(Notifications).filter(
+    result = await db.execute(select(Notifications).filter(
         Notifications.id == notification_id,
         Notifications.user_id == current_user.id
-    ).first()
+    ))
+    notification = result.scalar_one_or_none()
 
     if not notification:
         raise HTTPException(
@@ -131,8 +135,8 @@ async def delete_notification(
             detail="Notification not found"
         )
 
-    db.delete(notification)
-    db.commit()
+    await db.delete(notification)
+    await db.commit()
 
     return {
         "status": "success",

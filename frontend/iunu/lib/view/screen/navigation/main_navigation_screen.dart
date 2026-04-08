@@ -19,7 +19,7 @@ class MainNavigationScreen extends StatelessWidget {
       builder: (controller) {
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Plaza'),
+            title: const Text('IUNU'),
             actions: [
                IconButton(
                 icon: const Icon(Icons.notifications),
@@ -53,23 +53,28 @@ class MainNavigationScreen extends StatelessWidget {
   }
 
   Widget _buildBottomNavigationBar(MainNavigationController controller) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 10,
-            offset: const Offset(0, -5),
-          ),
-        ],
-      ),
+    return Builder(
+      builder: (context) => Container(
+        decoration: BoxDecoration(
+          color: Theme.of(context).brightness == Brightness.dark
+              ? AppColors.surface
+              : AppColors.surfaceLight,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.1),
+              blurRadius: 10,
+              offset: const Offset(0, -5),
+            ),
+          ],
+        ),
       child: SafeArea(
         child: BottomNavigationBar(
           currentIndex: controller.currentIndex,
           onTap: controller.changeTab,
           type: BottomNavigationBarType.fixed,
-          backgroundColor: AppColors.surface,
+          backgroundColor: Theme.of(context).brightness == Brightness.dark
+              ? AppColors.surface
+              : AppColors.surfaceLight,
           selectedItemColor: AppColors.primary,
           unselectedItemColor: AppColors.textSecondary,
           showUnselectedLabels: true,
@@ -103,6 +108,7 @@ class MainNavigationScreen extends StatelessWidget {
           ],
         ),
       ),
+    )
     );
   }
 }

@@ -58,21 +58,6 @@ ROLE_PERMISSIONS: Dict[str, List[Permission]] = {
         Permission.REVIEW_WRITE,
         Permission.COUPON_READ,
     ],
-    "seller": [
-        Permission.PRODUCT_READ,
-        Permission.PRODUCT_WRITE,
-        Permission.PRODUCT_DELETE,
-        Permission.CATEGORY_READ,
-        Permission.ORDER_READ,
-        Permission.ORDER_WRITE,
-        Permission.ORDER_MANAGE,
-        Permission.REVIEW_READ,
-    ],
-    "delivery": [
-        Permission.ORDER_READ,
-        Permission.ORDER_WRITE,
-        Permission.ORDER_MANAGE,
-    ],
     "admin": [
         Permission.USER_READ,
         Permission.USER_WRITE,
@@ -123,7 +108,7 @@ ROLE_PERMISSIONS: Dict[str, List[Permission]] = {
         Permission.ADMIN_PANEL,
         Permission.ADMIN_MANAGE,
         Permission.SYSTEM_SETTINGS,
-        Permission.SYSTEM_LOGS,
+        Permission.SYSTEM_LOGS,        
     ],
 }
 

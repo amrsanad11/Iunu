@@ -1,6 +1,6 @@
 # apps/plaza_customer/review/reviews.py
 from fastapi import APIRouter, Depends, status, HTTPException
-from schemas.schemas_customer.review.review import (
+from schemas.customer.review.review import (
     CreateReviewRequest,
     UpdateReviewRequest,
     ReviewSuccess,
@@ -8,12 +8,13 @@ from schemas.schemas_customer.review.review import (
     ReviewResponse,
     ReviewListResponse
 )
-from sqlalchemy.orm import Session
-from models.user import Users
-from models.product import Products
-from models.reviews import Reviews
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+from models.postgresql.users import Users
+from models.postgresql.products import Products
+from models.postgresql.reviews import Reviews
 from core.dependencies import get_current_active_user
-from database import get_db
+from databases_connection.postgres_db import get_db
 import uuid
 
 router = APIRouter()
@@ -23,11 +24,12 @@ router = APIRouter()
 async def create_review(
     data: CreateReviewRequest,
     current_user: Users = Depends(get_current_active_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Create product review"""
     # Check if product exists
-    product = db.query(Products).filter(Products.id == data.product_id).first()
+    result = await db.execute(select(Products).filter(Products.id == data.product_id))
+    product = result.scalar_one_or_none()
     if not product:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -35,10 +37,11 @@ async def create_review(
         )
 
     # Check if already reviewed
-    existing = db.query(Reviews).filter(
+    result = await db.execute(select(Reviews).filter(
         Reviews.user_id == current_user.id,
         Reviews.product_id == data.product_id
-    ).first()
+    ))
+    existing = result.scalar_one_or_none()
 
     if existing:
         raise HTTPException(
@@ -58,8 +61,8 @@ async def create_review(
     )
 
     db.add(review)
-    db.commit()
-    db.refresh(review)
+    await db.commit()
+    await db.refresh(review)
 
     return ReviewSuccess(
         message="Review submitted successfully. It will be visible after approval.",
@@ -86,13 +89,14 @@ async def update_review(
     review_id: str,
     data: UpdateReviewRequest,
     current_user: Users = Depends(get_current_active_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Update review"""
-    review = db.query(Reviews).filter(
+    result = await db.execute(select(Reviews).filter(
         Reviews.id == review_id,
         Reviews.user_id == current_user.id
-    ).first()
+    ))
+    review = result.scalar_one_or_none()
 
     if not review:
         raise HTTPException(
@@ -109,8 +113,8 @@ async def update_review(
 
     review.is_approved = False  # Requires re-approval
 
-    db.commit()
-    db.refresh(review)
+    await db.commit()
+    await db.refresh(review)
 
     return ReviewSuccess(
         message="Review updated successfully",
@@ -137,13 +141,14 @@ async def update_review(
 async def delete_review(
     review_id: str,
     current_user: Users = Depends(get_current_active_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Delete review"""
-    review = db.query(Reviews).filter(
+    result = await db.execute(select(Reviews).filter(
         Reviews.id == review_id,
         Reviews.user_id == current_user.id
-    ).first()
+    ))
+    review = result.scalar_one_or_none()
 
     if not review:
         raise HTTPException(
@@ -151,8 +156,8 @@ async def delete_review(
             detail="Review not found"
         )
 
-    db.delete(review)
-    db.commit()
+    await db.delete(review)
+    await db.commit()
 
     return {"status": "success", "message": "Review deleted successfully"}
 
@@ -160,20 +165,22 @@ async def delete_review(
 @router.get("/product/{product_id}", response_model=ReviewListSuccess)
 async def get_product_reviews(
     product_id: str,
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Get product reviews"""
-    reviews = db.query(Reviews).filter(
+    result = await db.execute(select(Reviews).filter(
         Reviews.product_id == product_id,
         Reviews.is_approved == True
-    ).all()
+    ))
+    reviews = result.scalars().all()
 
     reviews_response = []
     total_rating = 0
     rating_dist = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0}
 
     for review in reviews:
-        user = db.query(Users).filter(Users.id == review.user_id).first()
+        result = await db.execute(select(Users).filter(Users.id == review.user_id))
+        user = result.scalar_one_or_none()
         reviews_response.append(ReviewResponse(
             id=review.id,
             product_id=review.product_id,
@@ -209,10 +216,11 @@ async def get_product_reviews(
 async def mark_helpful(
     review_id: str,
     current_user: Users = Depends(get_current_active_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Mark review as helpful"""
-    review = db.query(Reviews).filter(Reviews.id == review_id).first()
+    result = await db.execute(select(Reviews).filter(Reviews.id == review_id))
+    review = result.scalar_one_or_none()
 
     if not review:
         raise HTTPException(
@@ -221,6 +229,6 @@ async def mark_helpful(
         )
 
     review.helpful_count = (review.helpful_count or 0) + 1
-    db.commit()
+    await db.commit()
 
     return {"status": "success", "message": "Review marked as helpful"}

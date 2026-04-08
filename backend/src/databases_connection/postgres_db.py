@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import (
 from helpers.config import Settings
 from collections.abc import AsyncGenerator
 
-settings = Settings()# type: ignore
+settings = Settings()# type: ignore 
 
 DATABASE_URL = (
     f"postgresql+asyncpg://"

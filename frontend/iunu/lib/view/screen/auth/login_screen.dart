@@ -16,12 +16,15 @@ class LoginScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? AppColors.background
+          : AppColors.backgroundLight,
       body: SafeArea(
         child: GetBuilder<LoginController>(
           builder: (controller) => HandlingDataView(
             statusRequest: controller.statusRequest,
-            widget: SingleChildScrollView(
+            widget: 
+            SingleChildScrollView(
               padding: const EdgeInsets.all(24.0),
               child: Form(
                 key: controller.formKey,

@@ -16,7 +16,7 @@ MAX_IMAGE_SIZE = 5 * 1024 * 1024  # 5MB
 MAX_DOCUMENT_SIZE = 10 * 1024 * 1024  # 10MB
 
 # Upload base directory
-UPLOAD_DIR = "upload"
+UPLOAD_DIR = "images"
 
 
 def get_file_extension(filename: str) -> str:
@@ -54,7 +54,8 @@ async def save_upload_file(file: UploadFile, file_type: str = "general") -> str:
     content = await file.read()
 
     # Generate unique filename
-    unique_filename = generate_unique_filename(file.filename)
+    unique_filename = generate_unique_filename(file.filename) #type: ignore
+
 
     # Get upload path
     upload_path = get_upload_path(file_type)
@@ -77,7 +78,7 @@ async def save_image(
 ) -> str:
     """Save image file with optional resizing"""
     # Validate extension
-    if not is_allowed_file(file.filename, ALLOWED_IMAGE_EXTENSIONS):
+    if not is_allowed_file(file.filename, ALLOWED_IMAGE_EXTENSIONS): #type: ignore
         raise HTTPException(
             status_code=400,
             detail=f"Invalid file type. Allowed: {', '.join(ALLOWED_IMAGE_EXTENSIONS)}"
@@ -102,7 +103,7 @@ async def save_image(
             image.thumbnail(resize, Image.Resampling.LANCZOS)
 
         # Generate unique filename
-        unique_filename = generate_unique_filename(file.filename)
+        unique_filename = generate_unique_filename(file.filename) #type: ignore
 
         # Get upload path
         upload_path = get_upload_path("images")
@@ -124,7 +125,7 @@ async def save_image(
 async def save_document(file: UploadFile, max_size: int = MAX_DOCUMENT_SIZE) -> str:
     """Save document file"""
     # Validate extension
-    if not is_allowed_file(file.filename, ALLOWED_DOCUMENT_EXTENSIONS):
+    if not is_allowed_file(file.filename, ALLOWED_DOCUMENT_EXTENSIONS): #type: ignore
         raise HTTPException(
             status_code=400,
             detail=f"Invalid file type. Allowed: {', '.join(ALLOWED_DOCUMENT_EXTENSIONS)}"
@@ -141,7 +142,7 @@ async def save_document(file: UploadFile, max_size: int = MAX_DOCUMENT_SIZE) -> 
         )
 
     # Generate unique filename
-    unique_filename = generate_unique_filename(file.filename)
+    unique_filename = generate_unique_filename(file.filename) #type: ignore
 
     # Get upload path
     upload_path = get_upload_path("documents")

@@ -1,10 +1,15 @@
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 import datetime
 import decimal
-from sqlalchemy import CHAR, DateTime, String, Text, Numeric, Enum, ForeignKeyConstraint, Index, text
+from sqlalchemy import DateTime, String, Text, Numeric, Enum, ForeignKeyConstraint, Index, text
+from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from .base import Base
-
+from sqlalchemy.dialects.postgresql import JSONB
+if TYPE_CHECKING:
+    from .users import Users
+    from .orderstatushistory import OrderStatusHistory
+    from .reviews import Reviews
 
 class Orders(Base):
     __tablename__ = 'orders'
@@ -21,9 +26,10 @@ class Orders(Base):
         Index('order_number', 'order_number', unique=True)
     )
 
-    id: Mapped[str] = mapped_column(CHAR(36), primary_key=True)
+    id: Mapped[str] = mapped_column(UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()"))
     order_number: Mapped[str] = mapped_column(String(50), nullable=False)
-    customer_id: Mapped[str] = mapped_column(CHAR(36), nullable=False)
+    customer_id: Mapped[str] = mapped_column(
+        UUID(as_uuid=True), nullable=False)
     status: Mapped[str] = mapped_column(
         Enum('pending', 'confirmed', 'processing', 'shipped', 'out_for_delivery',
              'delivered', 'cancelled', 'refunded', name='order_status'),
@@ -35,16 +41,17 @@ class Orders(Base):
              'paytabs', 'fawry', 'wallet', name='payment_method'),
         nullable=False
     )
-    items: Mapped[str] = mapped_column(Text, nullable=False)
+    items: Mapped[JSONB] = mapped_column(JSONB, nullable=False)
     subtotal: Mapped[decimal.Decimal] = mapped_column(
         Numeric(asdecimal=True), nullable=False)
     total_amount: Mapped[decimal.Decimal] = mapped_column(
         Numeric(asdecimal=True), nullable=False)
-    shipping_address: Mapped[str] = mapped_column(Text, nullable=False)
+    shipping_address: Mapped[JSONB] = mapped_column(JSONB, nullable=False)
     created_at: Mapped[datetime.datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=text('NOW()'))
-    seller_id: Mapped[Optional[str]] = mapped_column(CHAR(36))
-    delivery_agent_id: Mapped[Optional[str]] = mapped_column(CHAR(36))
+    seller_id: Mapped[Optional[str]] = mapped_column(UUID(as_uuid=True))
+    delivery_agent_id: Mapped[Optional[str]
+                              ] = mapped_column(UUID(as_uuid=True))
     payment_status: Mapped[Optional[str]] = mapped_column(
         Enum('pending', 'paid', 'failed', 'refunded',
              'partially_refunded', name='payment_status'),

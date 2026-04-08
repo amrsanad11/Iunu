@@ -65,6 +65,7 @@ class OrdersController extends GetxController with GetTickerProviderStateMixin {
     if (statusRequest == StatusRequest.success) {
       if (response['status'] == 'success') {
         List newOrders = response['data']['orders'] ?? [];
+        print('Fetched ${newOrders} orders for status: $selectedStatus');
 
         if (refresh) {
           orders = newOrders;

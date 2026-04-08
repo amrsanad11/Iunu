@@ -1,10 +1,15 @@
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 import datetime
-from sqlalchemy import (CHAR, DateTime, Text, String,
-                        ForeignKeyConstraint, Index, INTEGER, text, Boolean, Text)
+from sqlalchemy import (DateTime, Text, String,
+                        ForeignKeyConstraint, Index, INTEGER, text, Boolean)
 
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.dialects.postgresql import UUID
 from .base import Base
+if TYPE_CHECKING:
+    from .orders import Orders
+    from .products import Products
+    from .users import Users
 
 
 class Reviews(Base):
@@ -20,20 +25,20 @@ class Reviews(Base):
         Index('idx_reviews_user', 'user_id')
     )
 
-    id: Mapped[str] = mapped_column(CHAR(36), primary_key=True)
-    product_id: Mapped[str] = mapped_column(CHAR(36), nullable=False)
-    user_id: Mapped[str] = mapped_column(CHAR(36), nullable=False)
-    rating: Mapped[int] = mapped_column(INTEGER(11), nullable=False)
-    order_id: Mapped[Optional[str]] = mapped_column(CHAR(36))
+    id: Mapped[str] = mapped_column(UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()"))
+    product_id: Mapped[str] = mapped_column(UUID(as_uuid=True), nullable=False)
+    user_id: Mapped[str] = mapped_column(UUID(as_uuid=True), nullable=False)
+    rating: Mapped[int] = mapped_column(INTEGER(), nullable=False)
+    order_id: Mapped[Optional[str]] = mapped_column(UUID(as_uuid=True))
     title: Mapped[Optional[str]] = mapped_column(String(255))
     comment: Mapped[Optional[str]] = mapped_column(Text)
     images: Mapped[Optional[str]] = mapped_column(Text)
     is_verified_purchase: Mapped[Optional[bool]] = mapped_column(
-        Boolean, server_default=text('0'))
+        Boolean, server_default=text('FALSE'))
     is_approved: Mapped[Optional[bool]] = mapped_column(
-        Boolean, server_default=text('1'))
+        Boolean, server_default=text('TRUE'))
     helpful_count: Mapped[Optional[int]] = mapped_column(
-        INTEGER(11), server_default=text('0'))
+        INTEGER(), server_default=text('0'))
     created_at: Mapped[Optional[datetime.datetime]] = mapped_column(
         DateTime(timezone=True), server_default=text('NOW()'))
     updated_at: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime(

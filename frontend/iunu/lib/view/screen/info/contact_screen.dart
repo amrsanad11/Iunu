@@ -40,7 +40,9 @@ class _ContactScreenState extends State<ContactScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? AppColors.background
+          : AppColors.backgroundLight,
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         elevation: 0,
@@ -59,26 +61,29 @@ class _ContactScreenState extends State<ContactScreen> {
               children: [
                 Expanded(
                   child: _buildContactCard(
+                    context: context,
                     icon: Icons.email,
                     title: 'Email',
-                    value: 'support@myplaza.com',
+                    value: 'support@iunu.com',
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: _buildContactCard(
+                    context: context,
                     icon: Icons.phone,
                     title: 'Phone',
-                    value: '+1 234 567 890',
+                    value: '+20 1123986798',
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 12),
             _buildContactCard(
+              context: context,
               icon: Icons.location_on,
               title: 'Address',
-              value: '123 Shopping Street, City, Country',
+              value: '123 Shopping Street, Cairo, Egypt',
             ),
             const SizedBox(height: 32),
 
@@ -148,7 +153,11 @@ class _ContactScreenState extends State<ContactScreen> {
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: AppColors.border),
+                        borderSide: BorderSide(
+                          color: Theme.of(context).brightness == Brightness.dark
+                              ? AppColors.border
+                              : AppColors.borderLight,
+                        ),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -177,9 +186,15 @@ class _ContactScreenState extends State<ContactScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? AppColors.surface
+                    : AppColors.surfaceLight,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? AppColors.border
+                      : AppColors.borderLight,
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -210,6 +225,7 @@ class _ContactScreenState extends State<ContactScreen> {
   }
 
   Widget _buildContactCard({
+    required BuildContext context,
     required IconData icon,
     required String title,
     required String value,
@@ -217,9 +233,15 @@ class _ContactScreenState extends State<ContactScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: Theme.of(context).brightness == Brightness.dark
+            ? AppColors.surface
+            : AppColors.surfaceLight,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(
+          color: Theme.of(context).brightness == Brightness.dark
+              ? AppColors.border
+              : AppColors.borderLight,
+        ),
       ),
       child: Column(
         children: [

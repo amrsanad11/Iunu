@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 from typing import Optional, Dict, Any
 from jose import JWTError, jwt
 from passlib.context import CryptContext
-from database import settings
+from databases_connection.postgres_db import settings
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 

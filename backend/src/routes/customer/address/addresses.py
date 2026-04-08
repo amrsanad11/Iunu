@@ -1,6 +1,6 @@
 # apps/plaza_customer/address/addresses.py
 from fastapi import APIRouter, Depends, status, HTTPException
-from schemas.schemas_customer.address.address import (
+from schemas.customer.address.address import (
     CreateAddressRequest,
     UpdateAddressRequest,
     AddressSuccess,
@@ -8,11 +8,12 @@ from schemas.schemas_customer.address.address import (
     AddressResponse,
     AddressListResponse,
 )
-from sqlalchemy.orm import Session
-from models.user import Users
-from models.address import Addresses
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select, update
+from models.postgresql.users import Users
+from models.postgresql.addresses import Addresses
 from core.dependencies import get_current_active_user
-from database import get_db
+from databases_connection.postgres_db import get_db
 import uuid
 
 router = APIRouter()
@@ -22,10 +23,11 @@ router = APIRouter()
 @router.get("/list", response_model=AddressListSuccess)
 async def list_addresses(
     current_user: Users = Depends(get_current_active_user),
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
 ):
     """List user's addresses"""
-    addresses = db.query(Addresses).filter(Addresses.user_id == current_user.id).all()
+    result = await db.execute(select(Addresses).filter(Addresses.user_id == current_user.id))
+    addresses = result.scalars().all()
 
     return AddressListSuccess(
         message="Addresses retrieved successfully",
@@ -41,20 +43,22 @@ async def list_addresses(
 async def create_address(
     data: CreateAddressRequest,
     current_user: Users = Depends(get_current_active_user),
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
 ):
     """Create new address"""
     # If this is default, unset other defaults
     if data.is_default:
-        db.query(Addresses).filter(
-            Addresses.user_id == current_user.id, Addresses.is_default == True
-        ).update({"is_default": False})
+        await db.execute(
+            update(Addresses)
+            .where(Addresses.user_id == current_user.id, Addresses.is_default == True)
+            .values(is_default=False)
+        )
 
     address = Addresses(id=str(uuid.uuid4()), user_id=current_user.id, **data.dict())
 
     db.add(address)
-    db.commit()
-    db.refresh(address)
+    await db.commit()
+    await db.refresh(address)
 
     return AddressSuccess(
         message="Address created successfully", data=AddressResponse(**address.__dict__)
@@ -67,14 +71,14 @@ async def update_address(
     address_id: str,
     data: UpdateAddressRequest,
     current_user: Users = Depends(get_current_active_user),
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
 ):
     """Update address"""
-    address = (
-        db.query(Addresses)
+    result = await db.execute(
+        select(Addresses)
         .filter(Addresses.id == address_id, Addresses.user_id == current_user.id)
-        .first()
     )
+    address = result.scalar_one_or_none()
 
     if not address:
         raise HTTPException(
@@ -83,16 +87,18 @@ async def update_address(
 
     # If setting as default, unset others
     if data.is_default:
-        db.query(Addresses).filter(
-            Addresses.user_id == current_user.id, Addresses.id != address_id
-        ).update({"is_default": False})
+        await db.execute(
+            update(Addresses)
+            .where(Addresses.user_id == current_user.id, Addresses.id != address_id)
+            .values(is_default=False)
+        )
 
     # Update fields
     for key, value in data.dict(exclude_unset=True).items():
         setattr(address, key, value)
 
-    db.commit()
-    db.refresh(address)
+    await db.commit()
+    await db.refresh(address)
 
     return AddressSuccess(
         message="Address updated successfully", data=AddressResponse(**address.__dict__)
@@ -103,22 +109,22 @@ async def update_address(
 async def delete_address(
     address_id: str,
     current_user: Users = Depends(get_current_active_user),
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
 ):
     """Delete address"""
-    address = (
-        db.query(Addresses)
+    result = await db.execute(
+        select(Addresses)
         .filter(Addresses.id == address_id, Addresses.user_id == current_user.id)
-        .first()
     )
+    address = result.scalar_one_or_none()
 
     if not address:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Address not found"
         )
 
-    db.delete(address)
-    db.commit()
+    await db.delete(address)
+    await db.commit()
 
     return {"status": "success", "message": "Address deleted successfully"}
 
@@ -127,14 +133,14 @@ async def delete_address(
 async def set_default_address(
     address_id: str,
     current_user: Users = Depends(get_current_active_user),
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
 ):
     """Set address as default"""
-    address = (
-        db.query(Addresses)
+    result = await db.execute(
+        select(Addresses)
         .filter(Addresses.id == address_id, Addresses.user_id == current_user.id)
-        .first()
     )
+    address = result.scalar_one_or_none()
 
     if not address:
         raise HTTPException(
@@ -142,13 +148,15 @@ async def set_default_address(
         )
 
     # Unset all other defaults
-    db.query(Addresses).filter(Addresses.user_id == current_user.id).update(
-        {"is_default": False}
+    await db.execute(
+        update(Addresses)
+        .where(Addresses.user_id == current_user.id)
+        .values(is_default=False)
     )
 
     address.is_default = True
-    db.commit()
-    db.refresh(address)
+    await db.commit()
+    await db.refresh(address)
 
     return AddressSuccess(
         message="Default address updated successfully",

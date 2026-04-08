@@ -2,6 +2,7 @@ import 'package:iunu/core/constant/routes.dart';
 import 'package:iunu/core/services/services.dart';
 import 'package:iunu/core/theme/app_colors.dart';
 import 'package:iunu/core/theme/app_text_styles.dart';
+import 'package:iunu/controller/settings/theme_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -11,9 +12,12 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final MyServices myServices = Get.find();
+    final ThemeController themeController = Get.find();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? AppColors.background
+          : AppColors.backgroundLight,
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         elevation: 0,
@@ -73,14 +77,66 @@ class SettingsScreen extends StatelessWidget {
               // Language selection
             },
           ),
-          _buildSwitchTile(
-            icon: Icons.dark_mode,
-            title: 'Dark Mode',
-            value: myServices.sharedPreferences.getBool('dark_mode') ?? false,
-            onChanged: (value) {
-              myServices.sharedPreferences.setBool('dark_mode', value);
-            },
-          ),
+          
+          // Theme Mode Selection
+          Obx(() => ListTile(
+            leading: Icon(Icons.palette, color: AppColors.primary),
+            title: Text('Theme', style: AppTextStyles.bodyMedium),
+            subtitle: Text(_getThemeModeName(themeController.themeMode.value)),
+            trailing: PopupMenuButton<ThemeMode>(
+              onSelected: (mode) {
+                themeController.setThemeMode(mode);
+                Get.changeThemeMode(mode);
+              },
+              itemBuilder: (context) => [
+                const PopupMenuItem(
+                  value: ThemeMode.light,
+                  child: Row(
+                    children: [
+                      Icon(Icons.light_mode, size: 20),
+                      SizedBox(width: 12),
+                      Text('Light'),
+                    ],
+                  ),
+                ),
+                const PopupMenuItem(
+                  value: ThemeMode.dark,
+                  child: Row(
+                    children: [
+                      Icon(Icons.dark_mode, size: 20),
+                      SizedBox(width: 12),
+                      Text('Dark'),
+                    ],
+                  ),
+                ),
+                const PopupMenuItem(
+                  value: ThemeMode.system,
+                  child: Row(
+                    children: [
+                      Icon(Icons.brightness_auto, size: 20),
+                      SizedBox(width: 12),
+                      Text('System'),
+                    ],
+                  ),
+                ),
+              ],
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    _getThemeModeIcon(themeController.themeMode.value),
+                    color: AppColors.primary,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 8),
+                  Icon(
+                    Icons.arrow_drop_down,
+                    color: AppColors.primary,
+                  ),
+                ],
+              ),
+            ),
+          )),
 
           // Support Section
           _buildSectionHeader('Support'),
@@ -126,7 +182,9 @@ class SettingsScreen extends StatelessWidget {
             child: Text(
               'Version 1.0.0',
               style: AppTextStyles.bodySmall.copyWith(
-                color: AppColors.textSecondary,
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? AppColors.textSecondary
+                    : AppColors.textSecondaryLight,
               ),
             ),
           ),
@@ -134,6 +192,28 @@ class SettingsScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  String _getThemeModeName(ThemeMode mode) {
+    switch (mode) {
+      case ThemeMode.light:
+        return 'Light';
+      case ThemeMode.dark:
+        return 'Dark';
+      case ThemeMode.system:
+        return 'System';
+    }
+  }
+
+  IconData _getThemeModeIcon(ThemeMode mode) {
+    switch (mode) {
+      case ThemeMode.light:
+        return Icons.light_mode;
+      case ThemeMode.dark:
+        return Icons.dark_mode;
+      case ThemeMode.system:
+        return Icons.brightness_auto;
+    }
   }
 
   Widget _buildSectionHeader(String title) {
@@ -156,13 +236,32 @@ class SettingsScreen extends StatelessWidget {
     required VoidCallback onTap,
   }) {
     return ListTile(
+      tileColor: Colors.transparent,
       leading: Icon(icon, color: AppColors.primary),
-      title: Text(title, style: AppTextStyles.bodyMedium),
-      subtitle: subtitle != null ? Text(subtitle) : null,
+      title: Text(
+        title,
+        style: AppTextStyles.bodyMedium.copyWith(
+          color: Theme.of(Get.context!).brightness == Brightness.dark
+              ? AppColors.textPrimary
+              : AppColors.textPrimaryLight,
+        ),
+      ),
+      subtitle: subtitle != null
+          ? Text(
+              subtitle,
+              style: TextStyle(
+                color: Theme.of(Get.context!).brightness == Brightness.dark
+                    ? AppColors.textSecondary
+                    : AppColors.textSecondaryLight,
+              ),
+            )
+          : null,
       trailing: Icon(
         Icons.arrow_forward_ios,
         size: 16,
-        color: AppColors.textSecondary,
+        color: Theme.of(Get.context!).brightness == Brightness.dark
+            ? AppColors.textSecondary
+            : AppColors.textSecondaryLight,
       ),
       onTap: onTap,
     );
@@ -177,7 +276,14 @@ class SettingsScreen extends StatelessWidget {
     return StatefulBuilder(
       builder: (context, setState) => SwitchListTile(
         secondary: Icon(icon, color: AppColors.primary),
-        title: Text(title, style: AppTextStyles.bodyMedium),
+        title: Text(
+          title,
+          style: AppTextStyles.bodyMedium.copyWith(
+            color: Theme.of(context).brightness == Brightness.dark
+                ? AppColors.textPrimary
+                : AppColors.textPrimaryLight,
+          ),
+        ),
         value: value,
         activeColor: AppColors.primary,
         onChanged: (newValue) {

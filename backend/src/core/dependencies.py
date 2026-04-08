@@ -2,9 +2,10 @@
 from typing import Optional
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from sqlalchemy.orm import Session
-from database import get_db
-from models.user import Users
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+from databases_connection.postgres_db import get_db
+from models.postgresql.users import Users
 from core.security import verify_token
 from core.exceptions import AuthenticationError, AuthorizationError
 from core.permissions import Permission, has_permission
@@ -14,7 +15,7 @@ security = HTTPBearer()
 
 async def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(security),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ) -> Users:
     """Get current authenticated user from JWT token"""
     token = credentials.credentials
@@ -23,11 +24,12 @@ async def get_current_user(
     if payload is None:
         raise AuthenticationError("Invalid or expired token")
 
-    user_id: str = payload.get("sub")
+    user_id: str = payload.get("sub") #type: ignore
     if user_id is None:
         raise AuthenticationError("Invalid token payload")
 
-    user = db.query(Users).filter(Users.id == user_id).first()
+    result = await db.execute(select(Users).filter(Users.id == user_id))
+    user = result.scalar_one_or_none()
     if user is None:
         raise AuthenticationError("User not found")
 
@@ -75,7 +77,4 @@ def require_permission(*required_permissions: Permission):
 
 # Convenience dependencies for common roles
 require_customer = require_role("customer")
-require_seller = require_role("seller")
-require_delivery = require_role("delivery")
-require_admin = require_role("admin", "super_admin")
-require_super_admin = require_role("super_admin")
+require_admin = require_role("admin")

@@ -3,15 +3,15 @@ from pydantic import BaseModel
 from typing import Optional, List, Literal
 from datetime import datetime
 import decimal
-
+from uuid import UUID
 
 class AddToWishlistRequest(BaseModel):
-    product_id: str
+    product_id: UUID
 
 
 class WishlistItemResponse(BaseModel):
-    id: str
-    product_id: Optional[str] = None
+    id: UUID
+    product_id: Optional[UUID] = None
     product_name: Optional[str] = None
     product_slug: Optional[str] = None
     product_image: Optional[str] = None

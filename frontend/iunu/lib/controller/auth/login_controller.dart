@@ -86,7 +86,7 @@ class LoginController extends GetxController {
           );
           myServices.sharedPreferences.setString(
             'avatar_url',
-            response['data']['avatar_url'],
+            response['data']['avatar_url'] ?? '',
           );
           myServices.sharedPreferences.setString('step', '2');
 

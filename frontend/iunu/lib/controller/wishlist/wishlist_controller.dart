@@ -3,12 +3,34 @@ import 'package:iunu/core/functions/handlingdata.dart';
 import 'package:iunu/data/datasource/remote/wishlist/wishlist_data.dart';
 import 'package:get/get.dart';
 
+class ApiResponse {
+  final StatusRequest status;
+  final Map<String, dynamic>? data;
+
+  ApiResponse({required this.status, this.data});
+}
+
+ApiResponse handlingData(dynamic response) {
+  if (response is StatusRequest) {
+    return ApiResponse(status: response);
+  }
+
+  if (response is Map<String, dynamic>) {
+    if (response['status'] == 'success') {
+      return ApiResponse(status: StatusRequest.success, data: response);
+    } else {
+      return ApiResponse(status: StatusRequest.failure, data: response);
+    }
+  }
+
+  return ApiResponse(status: StatusRequest.failure);
+}
+
 class WishlistController extends GetxController {
   final WishlistData wishlistData = WishlistData(Get.find());
 
   StatusRequest statusRequest = StatusRequest.none;
 
-  // Use typed list for safety
   List<Map<String, dynamic>> wishlistItems = [];
 
   // ------------------ Helpers ------------------
@@ -16,23 +38,14 @@ class WishlistController extends GetxController {
     return wishlistItems.any((item) => item['product_id'] == productId);
   }
 
-  void _updateWishlistFromResponse(Map<String, dynamic>? response) {
-    if (response != null &&
-        response['status'] == 'success' &&
-        response['data'] != null &&
-        response['data']['items'] != null) {
-      // Convert each item to Map<String, dynamic>
-      wishlistItems = (response['data']['items'] as List)
-          .map((item) => Map<String, dynamic>.from(item))
-          .toList();
+  void _updateWishlist(List items) {
+    wishlistItems = items
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList();
 
-      statusRequest = wishlistItems.isEmpty
-          ? StatusRequest.empty
-          : StatusRequest.success;
-    } else {
-      wishlistItems = [];
-      statusRequest = StatusRequest.failure;
-    }
+    statusRequest = wishlistItems.isEmpty
+        ? StatusRequest.empty
+        : StatusRequest.success;
   }
 
   void _showSnackbar(String message) {
@@ -46,16 +59,40 @@ class WishlistController extends GetxController {
     loadWishlist();
   }
 
+  // ------------------ Core Handler ------------------
+  void _handleResponse(ApiResponse apiResponse, {String? successMessage}) {
+    statusRequest = apiResponse.status;
+
+    if (apiResponse.status == StatusRequest.success &&
+        apiResponse.data != null) {
+      final data = apiResponse.data!;
+
+      if (data['data'] != null && data['data']['items'] != null) {
+        _updateWishlist(data['data']['items']);
+      } else {
+        wishlistItems = [];
+        statusRequest = StatusRequest.empty;
+      }
+
+      if (successMessage != null) {
+        _showSnackbar(successMessage);
+      }
+    } else {
+      wishlistItems = [];
+    }
+
+    update();
+  }
+
   // ------------------ Wishlist Actions ------------------
   Future<void> loadWishlist() async {
     statusRequest = StatusRequest.loading;
     update();
 
     final response = await wishlistData.getWishlist();
-    statusRequest = handlingData(response);
-    _updateWishlistFromResponse(response);
+    final apiResponse = handlingData(response);
 
-    update();
+    _handleResponse(apiResponse);
   }
 
   Future<void> addToWishlist(String productId) async {
@@ -63,14 +100,9 @@ class WishlistController extends GetxController {
     update();
 
     final response = await wishlistData.addToWishlist(productId);
-    statusRequest = handlingData(response);
+    final apiResponse = handlingData(response);
 
-    if (statusRequest == StatusRequest.success) {
-      _updateWishlistFromResponse(response);
-      _showSnackbar('Added to wishlist');
-    }
-
-    update();
+    _handleResponse(apiResponse, successMessage: 'Added to wishlist');
   }
 
   Future<void> removeFromWishlist(String productId) async {
@@ -78,14 +110,9 @@ class WishlistController extends GetxController {
     update();
 
     final response = await wishlistData.removeFromWishlist(productId);
-    statusRequest = handlingData(response);
+    final apiResponse = handlingData(response);
 
-    if (statusRequest == StatusRequest.success) {
-      _updateWishlistFromResponse(response);
-      _showSnackbar('Removed from wishlist');
-    }
-
-    update();
+    _handleResponse(apiResponse, successMessage: 'Removed from wishlist');
   }
 
   Future<void> toggleWishlist(String productId) async {
@@ -93,14 +120,9 @@ class WishlistController extends GetxController {
     update();
 
     final response = await wishlistData.toggleWishlist(productId);
-    statusRequest = handlingData(response);
+    final apiResponse = handlingData(response);
 
-    if (statusRequest == StatusRequest.success) {
-      _updateWishlistFromResponse(response);
-      _showSnackbar('Wishlist updated');
-    }
-
-    update();
+    _handleResponse(apiResponse, successMessage: 'Wishlist updated');
   }
 
   // ------------------ Navigation ------------------
@@ -108,6 +130,113 @@ class WishlistController extends GetxController {
     Get.toNamed('/product', arguments: {'productId': productId});
   }
 }
+
+
+// class WishlistController extends GetxController {
+//   final WishlistData wishlistData = WishlistData(Get.find());
+
+//   StatusRequest statusRequest = StatusRequest.none;
+
+//   // Use typed list for safety
+//   List<Map<String, dynamic>> wishlistItems = [];
+
+//   // ------------------ Helpers ------------------
+//   bool isWishlist(String productId) {
+//     return wishlistItems.any((item) => item['product_id'] == productId);
+//   }
+
+//   void _updateWishlistFromResponse(Map<String, dynamic>? response) {
+//     if (response != null &&
+//         response['status'] == 'success' &&
+//         response['data'] != null &&
+//         response['data']['items'] != null) {
+//       // Convert each item to Map<String, dynamic>
+//       wishlistItems = (response['data']['items'] as List)
+//           .map((item) => Map<String, dynamic>.from(item))
+//           .toList();
+
+//       statusRequest = wishlistItems.isEmpty
+//           ? StatusRequest.empty
+//           : StatusRequest.success;
+//     } else {
+//       wishlistItems = [];
+//       statusRequest = StatusRequest.failure;
+//     }
+//   }
+
+//   void _showSnackbar(String message) {
+//     Get.snackbar('Success', message);
+//   }
+
+//   // ------------------ Lifecycle ------------------
+//   @override
+//   void onInit() {
+//     super.onInit();
+//     loadWishlist();
+//   }
+
+//   // ------------------ Wishlist Actions ------------------
+//   Future<void> loadWishlist() async {
+//     statusRequest = StatusRequest.loading;
+//     update();
+
+//     final response = await wishlistData.getWishlist();
+//     statusRequest = handlingData(response);
+//     _updateWishlistFromResponse(response);
+
+//     update();
+//   }
+
+//   Future<void> addToWishlist(String productId) async {
+//     statusRequest = StatusRequest.loading;
+//     update();
+
+//     final response = await wishlistData.addToWishlist(productId);
+//     statusRequest = handlingData(response);
+
+//     if (statusRequest == StatusRequest.success) {
+//       _updateWishlistFromResponse(response);
+//       _showSnackbar('Added to wishlist');
+//     }
+
+//     update();
+//   }
+
+//   Future<void> removeFromWishlist(String productId) async {
+//     statusRequest = StatusRequest.loading;
+//     update();
+
+//     final response = await wishlistData.removeFromWishlist(productId);
+//     statusRequest = handlingData(response);
+
+//     if (statusRequest == StatusRequest.success) {
+//       _updateWishlistFromResponse(response);
+//       _showSnackbar('Removed from wishlist');
+//     }
+
+//     update();
+//   }
+
+//   Future<void> toggleWishlist(String productId) async {
+//     statusRequest = StatusRequest.loading;
+//     update();
+
+//     final response = await wishlistData.toggleWishlist(productId);
+//     statusRequest = handlingData(response);
+
+//     if (statusRequest == StatusRequest.success) {
+//       _updateWishlistFromResponse(response);
+//       _showSnackbar('Wishlist updated');
+//     }
+
+//     update();
+//   }
+
+//   // ------------------ Navigation ------------------
+//   void goToProduct(String productId) {
+//     Get.toNamed('/product', arguments: {'productId': productId});
+//   }
+// }
 
 // import 'package:iunu/core/class/StatusRequest.dart';
 // import 'package:iunu/core/functions/handlingdata.dart';

@@ -8,8 +8,6 @@ from typing import Literal
 
 class RoleEnum(str, Enum):
     customer = "customer"
-    seller = "seller"
-    delivery = "delivery"
     admin = "admin"
     super_admin = "super_admin"
 
@@ -37,11 +35,11 @@ class RegisterResponse(BaseModel):
 
 
 class RegisterSuccess(BaseModel):
-    status: Literal["success"]
-    message: Literal["Register successful"]
+    status: Literal["success"] = "success"
+    message: Literal["Register successful"] = "Register successful"
     data: RegisterResponse
 
 
 class RegisterFailed(BaseModel):
-    status: Literal["failed"]
-    message: Literal["Register failed"]
+    status: Literal["failed"] = "failed"
+    message: Literal["Register failed"] = "Register failed"

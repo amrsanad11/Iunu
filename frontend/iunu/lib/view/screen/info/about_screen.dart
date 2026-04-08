@@ -9,7 +9,9 @@ class AboutScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? AppColors.background
+          : AppColors.backgroundLight,
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         elevation: 0,
@@ -40,7 +42,7 @@ class AboutScreen extends StatelessWidget {
 
             // App Name
             Text(
-              'MYPLAZA',
+              'IUNU',
               style: AppTextStyles.h1.copyWith(
                 color: AppColors.primary,
                 fontWeight: FontWeight.bold,
@@ -59,10 +61,17 @@ class AboutScreen extends StatelessWidget {
 
             // Description
             Text(
-              'MYPLAZA is your one-stop destination for all your shopping needs. '
+              'IUNU is your one-stop destination for all your shopping needs. '
               'Discover thousands of products from trusted sellers, enjoy fast delivery, '
               'and secure payment options.',
-              style: AppTextStyles.bodyLarge,
+              style: TextStyle(
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? AppColors.textPrimary
+                    : AppColors.textPrimaryLight,
+                fontSize: 15,
+                height: 1.5,
+                fontWeight: FontWeight.w400,
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 32),
@@ -105,7 +114,7 @@ class AboutScreen extends StatelessWidget {
 
             // Copyright
             Text(
-              '© 2024 MYPLAZA. All rights reserved.',
+              '© 2024 IUNU. All rights reserved.',
               style: AppTextStyles.bodySmall.copyWith(
                 color: AppColors.textSecondary,
               ),
@@ -142,8 +151,12 @@ class AboutScreen extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: AppTextStyles.bodyLarge.copyWith(
-                    fontWeight: FontWeight.w600,
+                  style: TextStyle(
+                    color: Theme.of(Get.context!).brightness == Brightness.dark
+                        ? AppColors.textPrimary
+                        : AppColors.textPrimaryLight,
+                    fontSize: 14,
+                    // fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: 4),

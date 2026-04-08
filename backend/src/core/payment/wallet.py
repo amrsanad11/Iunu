@@ -3,8 +3,8 @@ from typing import Dict, Any, Optional
 from decimal import Decimal
 from .base import PaymentGateway, PaymentStatus
 from sqlalchemy.orm import Session
-from models.wallet import Wallets
-from models.wallettransactions import WalletTransactions
+from models.postgresql.wallets import Wallets
+from models.postgresql.wallettransactions import WalletTransactions
 import uuid
 from datetime import datetime
 

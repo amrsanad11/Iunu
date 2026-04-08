@@ -1,15 +1,17 @@
 # apps/plaza_customer/profile/profile.py
 from fastapi import APIRouter, Depends, status, HTTPException, UploadFile, File
-from schemas.schemas_customer.profile.get_profile import ProfileSuccess, ProfileResponse
-from schemas.schemas_customer.profile.update_profile import (
+from schemas.customer.profile.get_profile import ProfileSuccess, ProfileResponse
+from schemas.customer.profile.update_profile import (
     UpdateProfileRequest,
     UpdateProfileSuccess,
+    UpdateProfileResponse,
 )
-from sqlalchemy.orm import Session
-from models.user import Users
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+from models.postgresql.users import Users
 from core.dependencies import get_current_active_user
 from core.upload import save_image
-from database import get_db
+from databases_connection.postgres_db import get_db
 
 router = APIRouter()
 
@@ -17,7 +19,7 @@ router = APIRouter()
 @router.get("/alldata", response_model=ProfileSuccess)
 async def get_profile(
     current_user: Users = Depends(get_current_active_user),
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
 ):
     """Get user profile"""
     return ProfileSuccess(
@@ -39,7 +41,7 @@ async def get_profile(
             google_id=current_user.google_id,
             apple_id=current_user.apple_id,
             facebook_id=current_user.facebook_id,
-            metadata=current_user.metadata,
+            # metadata=current_user.metadata, 
         ),
     )
 
@@ -48,7 +50,7 @@ async def get_profile(
 async def update_profile(
     data: UpdateProfileRequest,
     current_user: Users = Depends(get_current_active_user),
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
 ):
     """Update user profile"""
     # Update fields
@@ -56,11 +58,10 @@ async def update_profile(
         current_user.full_name = data.full_name
     if data.email:
         # Check if email already exists
-        existing = (
-            db.query(Users)
-            .filter(Users.email == data.email, Users.id != current_user.id)
-            .first()
+        result = await db.execute(
+            select(Users).filter(Users.email == data.email, Users.id != current_user.id)
         )
+        existing = result.scalar_one_or_none()
         if existing:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST, detail="Email already in use"
@@ -70,11 +71,10 @@ async def update_profile(
 
     if data.phone_number:
         # Check if phone already exists
-        existing = (
-            db.query(Users)
-            .filter(Users.phone == data.phone_number, Users.id != current_user.id)
-            .first()
+        result = await db.execute(
+            select(Users).filter(Users.phone == data.phone_number, Users.id != current_user.id)
         )
+        existing = result.scalar_one_or_none()
         if existing:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST, detail="Phone already in use"
@@ -82,13 +82,14 @@ async def update_profile(
         current_user.phone = data.phone_number
         current_user.phone_verified = False  # Require re-verification
 
-    db.commit()
-    db.refresh(current_user)
+    await db.commit()
+    await db.refresh(current_user)
 
     return UpdateProfileSuccess(
+        status="success",
         message="Profile updated successfully",
-        data=ProfileResponse(
-            user_id=current_user.id,
+        data=UpdateProfileResponse(
+            user_id=str(current_user.id),
             full_name=current_user.full_name,
             email=current_user.email,
             phone_number=current_user.phone,
@@ -104,7 +105,7 @@ async def update_profile(
             google_id=current_user.google_id,
             apple_id=current_user.apple_id,
             facebook_id=current_user.facebook_id,
-            metadata=current_user.metadata,
+            # metadata=current_user.metadata,
         ),
     )
 
@@ -113,7 +114,7 @@ async def update_profile(
 async def upload_avatar(
     file: UploadFile = File(...),
     current_user: Users = Depends(get_current_active_user),
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
 ):
     """Upload user avatar"""
     # Save image
@@ -121,8 +122,8 @@ async def upload_avatar(
 
     # Update user
     current_user.avatar_url = f"/{file_path}"
-    db.commit()
-    db.refresh(current_user)
+    await db.commit()
+    await db.refresh(current_user)
 
     return {
         "status": "success",

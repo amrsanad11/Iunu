@@ -32,13 +32,15 @@ class ObservabilityMiddleware(BaseHTTPMiddleware):
         endpoint = normalize(path)
         method = request.method
         trace_id = request.headers.get("X-Trace-Id", str(uuid.uuid4()))
+        status = 500  # default if crash occurs
+        response = None  # Initialize response to avoid UnboundLocalError
 
         start = time.perf_counter()
         IN_FLIGHT_REQUESTS.labels(endpoint=endpoint).inc()
 
         try:
             response = await call_next(request)
-            status = response.status_code
+            status = response.status_code 
 
             if status >= 500:
                 REQUEST_ERRORS.labels(method, endpoint).inc()
@@ -54,6 +56,8 @@ class ObservabilityMiddleware(BaseHTTPMiddleware):
             REQUEST_COUNT.labels(method, endpoint, status).inc()
             IN_FLIGHT_REQUESTS.labels(endpoint=endpoint).dec()
 
-            response.headers["X-Trace-Id"] = trace_id
+            # Only set header if response exists (no exception occurred)
+            if response is not None:
+                response.headers["X-Trace-Id"] = trace_id
 
         return response

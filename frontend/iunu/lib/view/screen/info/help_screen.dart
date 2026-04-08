@@ -61,7 +61,9 @@ class HelpScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? AppColors.background
+          : AppColors.backgroundLight,
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         elevation: 0,
@@ -96,7 +98,7 @@ class HelpScreen extends StatelessWidget {
           const SizedBox(height: 24),
 
           // FAQ Items
-          ..._faqs.map((faq) => _buildFAQItem(faq)),
+          ..._faqs.map((faq) => _buildFAQItem(context, faq)),
 
           const SizedBox(height: 24),
 
@@ -104,9 +106,15 @@ class HelpScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? AppColors.surface
+                  : AppColors.surfaceLight,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.border),
+              border: Border.all(
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? AppColors.border
+                    : AppColors.borderLight,
+              ),
             ),
             child: Column(
               children: [
@@ -145,13 +153,19 @@ class HelpScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildFAQItem(FAQItem faq) {
+  Widget _buildFAQItem(BuildContext context, FAQItem faq) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: Theme.of(context).brightness == Brightness.dark
+            ? AppColors.surface
+            : AppColors.surfaceLight,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(
+          color: Theme.of(context).brightness == Brightness.dark
+              ? AppColors.border
+              : AppColors.borderLight,
+        ),
       ),
       child: Theme(
         data: ThemeData(dividerColor: Colors.transparent),
@@ -162,6 +176,9 @@ class HelpScreen extends StatelessWidget {
             faq.question,
             style: AppTextStyles.bodyLarge.copyWith(
               fontWeight: FontWeight.w600,
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? AppColors.textPrimary
+                  : AppColors.textPrimaryLight,
             ),
           ),
           children: [

@@ -1,14 +1,15 @@
 # apps/plaza_customer/auth/reset_password.py
 from fastapi import APIRouter, Depends, status, HTTPException
-from schemas.schemas_customer.auth.reset_password import (
+from schemas.customer.auth.reset_password import (
     RequestPasswordResetRequest,
     ResetPasswordRequest,
     PasswordResetSuccess
 )
-from sqlalchemy.orm import Session
-from models.user import Users
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+from models.postgresql.users import Users
 from core.hashing import hash_password
-from database import get_db
+from databases_connection.postgres_db import get_db
 from datetime import datetime, timedelta
 import secrets
 
@@ -23,10 +24,11 @@ def generate_reset_token() -> str:
 @router.post('/request', response_model=PasswordResetSuccess)
 async def request_password_reset(
     data: RequestPasswordResetRequest,
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     # Find user by email
-    user = db.query(Users).filter(Users.email == data.email).first()
+    result = await db.execute(select(Users).filter(Users.email == data.email))
+    user = result.scalar_one_or_none()
 
     if not user:
         # Don't reveal if email exists for security
@@ -41,7 +43,7 @@ async def request_password_reset(
     # Update user
     user.reset_password_token = reset_token
     user.reset_password_expires = reset_expires
-    db.commit()
+    await db.commit()
 
     # TODO: Send reset email
     # For now, print to console (remove in production)
@@ -55,12 +57,13 @@ async def request_password_reset(
 @router.post('/reset', response_model=PasswordResetSuccess)
 async def reset_password(
     data: ResetPasswordRequest,
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     # Find user by reset token
-    user = db.query(Users).filter(
+    result = await db.execute(select(Users).filter(
         Users.reset_password_token == data.token
-    ).first()
+    ))
+    user = result.scalar_one_or_none()
 
     if not user:
         raise HTTPException(
@@ -80,7 +83,7 @@ async def reset_password(
     user.reset_password_token = None
     user.reset_password_expires = None
     user.refresh_token = None  # Invalidate all sessions
-    db.commit()
+    await db.commit()
 
     return PasswordResetSuccess(
         message="Password reset successfully"

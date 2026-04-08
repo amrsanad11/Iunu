@@ -24,17 +24,64 @@ class AppColors {
   static const Color cosmicGray = Color(0xFF1F2833); // Cosmic Gray
   static const Color nebulaWhite = Color(0xFFC5C6C7); // Nebula White
 
-  // Surface & Background
+  // Surface & Background - Dark Mode
   static const Color surface = Color(0xFF1E2330); // Dark Surface
   static const Color background = Color(0xFF151A25); // Dark Background
+  
+  // Surface & Background - Light Mode
+  static const Color surfaceLight = Color(0xFFFAFAFA); // Light Surface
+  static const Color backgroundLight = Color(0xFFFFFFFF); // Light Background
 
-  static const Color textSecondary = const Color(0xFFAAAAAA); // Soft Gray for secondary text
-  static const Color border = const Color(0xFF333333); // Darker Gray for borders
+  // Text Colors - Dark Mode
+  static const Color textPrimary = Color(0xFFFFFFFF); // Pure White for primary text
+  static const Color textSecondary = Color(0xFFAAAAAA); // Soft Gray for secondary text
+  static const Color textTertiary = Color(0xFF666666); // Medium Gray for tertiary text
+  
+  // Text Colors - Light Mode
+  static const Color textPrimaryLight = Color(0xFF1A1A1A); // Almost Black for primary text light mode
+  static const Color textSecondaryLight = Color(0xFF666666); // Gray for secondary text light mode
+  static const Color textTertiaryLight = Color(0xFF999999); // Light Gray for tertiary text light mode
+  
+  // Border Colors
+  static const Color border = Color(0xFF333333); // Darker Gray for borders (dark mode)
+  static const Color borderLight = Color(0xFFE0E0E0); // Light Gray for borders (light mode)
 
-  static const Color textPrimary = const Color(0xFFFFFFFF); // Pure White for primary text
   // Additional Colors
   static const Color highlight = Color(0xFF9B59B6); // Vibrant Purple for highlights
   static const Color shadow = Color(0xFF000000); // Pure Black for shadows
+  
+  // Semantic Status Colors
+  static const Color statusPending = Color(0xFFFFA500); // Orange
+  static const Color statusProcessing = Color(0xFF2196F3); // Blue
+  static const Color statusCompleted = Color(0xFF4CAF50); // Green
+  static const Color statusCancelled = Color(0xFFFF6B6B); // Red
+  static const Color statusWarning = Color(0xFFFF9800); // Amber
+  
+  // Helper colors for theme-aware selections
+  static Color getBackgroundColor(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark ? background : backgroundLight;
+  }
+  
+  static Color getSurfaceColor(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark ? surface : surfaceLight;
+  }
+  
+  static Color getTextPrimaryColor(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark ? textPrimary : textPrimaryLight;
+  }
+  
+  static Color getTextSecondaryColor(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark ? textSecondary : textSecondaryLight;
+  }
+  
+  static Color getTextTertiaryColor(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark ? textTertiary : textTertiaryLight;
+  }
+  
+  static Color getBorderColor(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark ? border : borderLight;
+  }
+
   // Gradients
   static const LinearGradient primaryGradient = LinearGradient(
     colors: [Color(0xFF4361EE), Color(0xFFF72585)],

@@ -19,8 +19,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   final List<OnboardingPage> _pages = [
     OnboardingPage(
-      title: 'Welcome to MYPLAZA',
-      description: 'Discover thousands of products from trusted sellers',
+      title: 'Welcome to IUNU',
+      description: 'Discover the best products at unbeatable prices',
       icon: Icons.shopping_bag,
       color: Colors.blue,
     ),

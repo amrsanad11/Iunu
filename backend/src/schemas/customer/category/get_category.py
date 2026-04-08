@@ -4,12 +4,6 @@ from typing import Literal, List
 import decimal
 from sqlalchemy.orm import relationship
 import datetime
-from models.category import Categories
-from models.user import Users
-from models.reviews import Reviews
-from models.wishlist import Wishlists
-from models.product import Products
-
 
 # from models.store import Stores
 

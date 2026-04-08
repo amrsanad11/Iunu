@@ -1,6 +1,6 @@
 # apps/plaza_customer/wallet/wallet.py
 from fastapi import APIRouter, Depends, status, HTTPException
-from schemas.schemas_customer.wallet.wallet import (
+from schemas.customer.wallet.wallet import (
     AddFundsRequest,
     WalletBalanceResponse,
     WalletTransactionResponse,
@@ -9,12 +9,13 @@ from schemas.schemas_customer.wallet.wallet import (
     TransactionListSuccess,
     WalletFailed
 )
-from sqlalchemy.orm import Session
-from models.user import Users
-from models.wallet import Wallets
-from models.wallettransactions import WalletTransactions
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+from models.postgresql.users import Users
+from models.postgresql.wallets import Wallets
+from models.postgresql.wallettransactions import WalletTransactions
 from core.dependencies import get_current_active_user
-from database import get_db
+from databases_connection.postgres_db import get_db
 import uuid
 from datetime import datetime
 
@@ -24,11 +25,11 @@ router = APIRouter()
 @router.get('/get', response_model=WalletSuccess)
 async def get_wallet(
     current_user: Users = Depends(get_current_active_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Get wallet balance"""
-    wallet = db.query(Wallets).filter(
-        Wallets.user_id == current_user.id).first()
+    result = await db.execute(select(Wallets).filter(Wallets.user_id == current_user.id))
+    wallet = result.scalar_one_or_none()
 
     if not wallet:
         # Create wallet if doesn't exist
@@ -38,17 +39,17 @@ async def get_wallet(
             balance=0.0
         )
         db.add(wallet)
-        db.commit()
-        db.refresh(wallet)
+        await db.commit()
+        await db.refresh(wallet)
 
     return WalletSuccess(
         message="Wallet retrieved successfully",
         data=WalletBalanceResponse(
             id=wallet.id,
             user_id=wallet.user_id,
-            balance=wallet.balance,
-            currency="SAR",
-            created_at=wallet.created_at,
+            balance=wallet.balance, #type: ignore
+            # currency="SAR",
+            created_at=wallet.created_at, #type: ignore
             updated_at=wallet.updated_at
         )
     )
@@ -58,7 +59,7 @@ async def get_wallet(
 async def add_funds(
     data: AddFundsRequest,
     current_user: Users = Depends(get_current_active_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Add funds to wallet"""
     if data.amount <= 0:
@@ -67,8 +68,8 @@ async def add_funds(
             detail="Amount must be greater than 0"
         )
 
-    wallet = db.query(Wallets).filter(
-        Wallets.user_id == current_user.id).first()
+    result = await db.execute(select(Wallets).filter(Wallets.user_id == current_user.id))
+    wallet = result.scalar_one_or_none()
 
     if not wallet:
         wallet = Wallets(
@@ -77,7 +78,7 @@ async def add_funds(
             balance=0.0
         )
         db.add(wallet)
-        db.flush()
+        await db.flush()
 
     # Create transaction
     transaction = WalletTransactions(
@@ -87,16 +88,16 @@ async def add_funds(
         amount=data.amount,
         description=f"Added funds via {data.payment_method}",
         payment_method=data.payment_method,
-        reference_id=data.transaction_reference,
+        # reference_id=data.transaction_reference, 
         status="completed"
     )
 
     # Update balance
-    wallet.balance += data.amount
+    wallet.balance += data.amount #type: ignore
 
     db.add(transaction)
-    db.commit()
-    db.refresh(wallet)
+    await db.commit()
+    await db.refresh(wallet)
 
     return WalletSuccess(
         message="Funds added successfully",
@@ -104,8 +105,8 @@ async def add_funds(
             id=wallet.id,
             user_id=wallet.user_id,
             balance=wallet.balance,
-            currency="SAR",
-            created_at=wallet.created_at,
+            # currency="SAR",
+            created_at=wallet.created_at, #type: ignore
             updated_at=wallet.updated_at
         )
     )
@@ -114,44 +115,50 @@ async def add_funds(
 @router.get('/transactions', response_model=TransactionListSuccess)
 async def get_transactions(
     current_user: Users = Depends(get_current_active_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Get wallet transactions"""
-    wallet = db.query(Wallets).filter(
-        Wallets.user_id == current_user.id).first()
+    result = await db.execute(select(Wallets).filter(Wallets.user_id == current_user.id))
+    wallet = result.scalar_one_or_none()
 
     if not wallet:
         return TransactionListSuccess(
             message="No transactions found",
-            data={
-                "transactions": [],
-                "total": 0
-            }
+            data=TransactionListResponse(
+                transactions=[],
+                total=0,
+                current_balance=0.0 #type: ignore
+            )
         )
 
-    transactions = db.query(WalletTransactions).filter(
-        WalletTransactions.wallet_id == wallet.id
-    ).order_by(WalletTransactions.created_at.desc()).all()
+    result = await db.execute(
+        select(WalletTransactions)
+        .filter(WalletTransactions.wallet_id == wallet.id)
+        .order_by(WalletTransactions.created_at.desc())
+    )
+    transactions = result.scalars().all()
 
     transactions_response = [
         WalletTransactionResponse(
             id=t.id,
             wallet_id=t.wallet_id,
             type=t.type,
+            balance_after=wallet.balance, #type: ignore
             amount=t.amount,
             description=t.description,
-            payment_method=t.payment_method,
+            # payment_method=t.payment_method,
             reference_id=t.reference_id,
-            order_id=t.order_id,
-            status=t.status,
-            created_at=t.created_at
+            # order_id=t.order_id,
+            # status=t.status,
+            created_at=t.created_at #type: ignore
         ) for t in transactions
     ]
 
     return TransactionListSuccess(
         message="Transactions retrieved successfully",
-        data={
-            "transactions": transactions_response,
-            "total": len(transactions_response)
-        }
+        data=TransactionListResponse(
+            transactions=transactions_response,
+            total=len(transactions_response),
+            current_balance=wallet.balance #type: ignore
+        )
     )

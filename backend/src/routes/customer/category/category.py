@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, status, HTTPException
-from schemas.schemas_customer.category.get_category import (
+from schemas.customer.category.get_category import (
     GetCategorySuccess,
     GetCategoryFailed,
     GetCategoryRequest,
@@ -7,21 +7,23 @@ from schemas.schemas_customer.category.get_category import (
     GetCategoriesSuccess,
     GetCategoriesResponse,
 )
-from sqlalchemy.orm import Session
-from models.category import Categories
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+from models.postgresql.categories import Categories
 from core.dependencies import get_current_active_user
-from database import get_db
+from databases_connection.postgres_db import get_db
 from typing import List
 import json
 from pydantic import model_validator
-from models.product import Products
+from models.postgresql.products import Products
 
 router = APIRouter()
 
 
 @router.get("/list" )
-def get_categories(db: Session = Depends(get_db)):
-    categories = db.query(Categories).all()
+async def get_categories(db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(Categories))
+    categories = result.scalars().all()
     return {
         "status": "success",
         "message": "Categories successful",
@@ -45,9 +47,9 @@ def get_categories(db: Session = Depends(get_db)):
 
 
 @router.get("/details/{category_id}", response_model=GetCategorySuccess)
-def get_category_details(category_id: str, db: Session = Depends(get_db)):
-    category = db.query(Categories).filter(
-        Categories.id == category_id).first()
+async def get_category_details(category_id: str, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(Categories).filter(Categories.id == category_id))
+    category = result.scalar_one_or_none()
     if not category:
         return GetCategoryFailed(
             # status="failed",
@@ -62,17 +64,19 @@ def get_category_details(category_id: str, db: Session = Depends(get_db)):
 
 
 @router.get('/products/{category_id}', response_model=GetCategorySuccess)
-def get_category_products(
+async def get_category_products(
         category_id: str,
-        db: Session = Depends(get_db)):
-    category = db.query(Categories).filter(
-        Categories.id == category_id).first()
-    products = db.query(Products).filter(
+        db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(Categories).filter(Categories.id == category_id))
+    category = result.scalar_one_or_none()
+    
+    result_products = await db.execute(select(Products).filter(
         Products.category_id == category_id,
         # Products.stock > 0,
         # Products.is_active == True,
         # Products.is_deleted == False,
-    ).all()
+    ))
+    products = result_products.scalars().all()
 
     if not category:
         return GetCategoryFailed(

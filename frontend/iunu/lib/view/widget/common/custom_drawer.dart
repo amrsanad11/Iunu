@@ -1,250 +1,235 @@
-import 'package:iunu/apilinks.dart';
-import 'package:iunu/core/constant/routes.dart';
-import 'package:iunu/core/services/services.dart';
-import 'package:iunu/core/theme/app_colors.dart';
-import 'package:iunu/core/theme/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:iunu/apilinks.dart';
+import 'package:iunu/controller/navigation/main_navigation_controller.dart';
+import 'package:iunu/controller/profile/profile_controller.dart';
+import 'package:iunu/core/constant/routes.dart';
+import 'package:iunu/core/theme/app_colors.dart';
+import 'package:iunu/core/theme/app_text_styles.dart';
 
 class CustomDrawer extends StatelessWidget {
-  CustomDrawer({Key? key}) : super(key: key);
-  final MyServices myServices = Get.find();
+  const CustomDrawer({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    // Attempt to find controllers
+    ProfileController? profileController;
+    try {
+      profileController = Get.find<ProfileController>();
+    } catch (_) {}
+
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Drawer(
-      backgroundColor: AppColors.surface,
-      child: SafeArea(
-        child: Column(
-          children: [
-            // User Profile Section
-            _buildProfileHeader(),
-            const SizedBox(height: 16),
-
-            // Menu Items
-            Expanded(
-              child: ListView(
-                padding: EdgeInsets.zero,
-                children: [
-                  _buildDrawerItem(
-                    icon: Icons.shopping_bag_outlined,
-                    title: 'My Orders',
-                    onTap: () {
-                      Get.back();
-                      Get.toNamed(AppRoutes.orders);
-                    },
-                  ),
-                  _buildDrawerItem(
-                    icon: Icons.location_on_outlined,
-                    title: 'My Addresses',
-                    onTap: () {
-                      Get.back();
-                      Get.toNamed(AppRoutes.address);
-                    },
-                  ),
-                  _buildDrawerItem(
-                    icon: Icons.notifications_outlined,
-                    title: 'Notifications',
-                    onTap: () {
-                      Get.back();
-                      Get.toNamed(AppRoutes.notifications);
-                    },
-                  ),
-                  const Divider(color: AppColors.border, height: 1),
-                  _buildDrawerItem(
-                    icon: Icons.settings_outlined,
-                    title: 'Settings',
-                    onTap: () {
-                      Get.back();
-                      Get.toNamed(AppRoutes.settings);
-                    },
-                  ),
-                  _buildDrawerItem(
-                    icon: Icons.info_outline,
-                    title: 'About Us',
-                    onTap: () {
-                      Get.back();
-                      Get.toNamed(AppRoutes.aboutus);
-                    },
-                  ),
-                  _buildDrawerItem(
-                    icon: Icons.help_outline,
-                    title: 'Help & Support',
-                    onTap: () {
-                      Get.back();
-                      Get.toNamed(AppRoutes.help);
-                    },
-                  ),
-                  _buildDrawerItem(
-                    icon: Icons.contact_support_outlined,
-                    title: 'Contact Us',
-                    onTap: () {
-                      Get.back();
-                      Get.toNamed(AppRoutes.contactus);
-                    },
-                  ),
-                  _buildDrawerItem(
-                    icon: Icons.info_outline,
-                    title: 'Terms of Service',
-                    onTap: () {
-                      Get.back();
-                      Get.toNamed(AppRoutes.termsOfService);
-                    },
-                  ),
-                  _buildDrawerItem(
-                    icon: Icons.info_outline,
-                    title: 'Privacy Policy',
-                    onTap: () {
-                      Get.back();
-                      Get.toNamed(AppRoutes.privacyPolicy);
-                    },
-                  ),
-                  const Divider(color: AppColors.border, height: 1),
-                  _buildDrawerItem(
-                    icon: Icons.logout,
-                    title: 'Logout',
-                    onTap: () {
-                      Get.back();
-                      _showLogoutDialog();
-                    },
-                    isDestructive: true,
-                  ),
-                ],
-              ),
-            ),
-
-            // App Version
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(
-                'Version 1.0.0',
-                style: AppTextStyles.bodySmall.copyWith(
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildProfileHeader() {
-    final avatar = myServices.sharedPreferences.getString('avatar_url');
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: AppColors.primaryGradient,
-        borderRadius: const BorderRadius.only(
-          bottomLeft: Radius.circular(16),
-          bottomRight: Radius.circular(16),
-        ),
-      ),
-      child: Row(
+      backgroundColor: isDark ? AppColors.surface : AppColors.surfaceLight,
+      child: Column(
         children: [
-          CircleAvatar(
-            radius: 30,
-            backgroundColor: Colors.white,
-            child: avatar != null && avatar.isNotEmpty
-                ? ClipOval(
-                    child: Image.network(
-                      '${AppLink.baseUrl}$avatar',
-                      width: 60,
-                      height: 60,
-                      fit: BoxFit.cover,
+          // Drawer Header
+          if (profileController != null)
+            GetBuilder<ProfileController>(
+              init: profileController,
+              builder: (controller) {
+                final profile = controller.profile;
+                final name = profile?['full_name'] ?? 'Guest';
+                final email =
+                    profile?['email'] ?? 'Sign in to access features';
+                final avatarUrl = profile?['avatar_url'];
+
+                return UserAccountsDrawerHeader(
+                  decoration: BoxDecoration(
+                    color: isDark ? AppColors.background : AppColors.primary,
+                    border: Border(
+                      bottom: BorderSide(
+                        color: isDark ? AppColors.border : Colors.transparent,
+                      ),
                     ),
-                  )
-                : Icon(Icons.person, size: 35, color: AppColors.primary),
-          ),
-          const SizedBox(width: 16),
+                  ),
+                  accountName: Text(
+                    name,
+                    style: AppTextStyles.h3.copyWith(
+                      color: isDark ? AppColors.primary : Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  accountEmail: Text(
+                    email,
+                    style: AppTextStyles.bodyMedium.copyWith(
+                      color: isDark
+                          ? AppColors.textSecondary
+                          : Colors.white.withOpacity(0.9),
+                    ),
+                  ),
+                  currentAccountPicture: CircleAvatar(
+                    backgroundColor:
+                        isDark ? AppColors.primary : Colors.white,
+                    child: avatarUrl != null
+                        ? ClipOval(
+                            child: Image.network(
+                              '${AppLink.baseUrl}$avatarUrl',
+                              width: 72,
+                              height: 72,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => Icon(
+                                Icons.person,
+                                size: 40,
+                                color: isDark
+                                    ? Colors.white
+                                    : AppColors.primary,
+                              ),
+                            ),
+                          )
+                        : Icon(
+                            Icons.person,
+                            size: 40,
+                            color: isDark
+                                ? Colors.white
+                                : AppColors.primary,
+                          ),
+                  ),
+                );
+              },
+            ),
+
+          // Drawer Items
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: ListView(
+              padding: EdgeInsets.zero,
               children: [
-                Text(
-                  'Welcome!',
-                  style: AppTextStyles.h3.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
+                _buildDrawerItem(
+                  context,
+                  icon: Icons.home_outlined,
+                  title: 'Home',
+                  onTap: () {
+                    Get.back();
+                    try {
+                      Get.find<MainNavigationController>().changeTab(0);
+                    } catch (_) {
+                      Get.toNamed(AppRoutes.mainNavigation);
+                    }
+                  },
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  'Shop with PLAZA',
-                  style: AppTextStyles.bodyMedium.copyWith(
-                    color: Colors.white70,
-                  ),
+                _buildDrawerItem(
+                  context,
+                  icon: Icons.shopping_bag_outlined,
+                  title: 'My Orders',
+                  onTap: () {
+                    Get.back();
+                    Get.toNamed(AppRoutes.orders);
+                  },
+                ),
+                _buildDrawerItem(
+                  context,
+                  icon: Icons.favorite_border,
+                  title: 'Wishlist',
+                  onTap: () {
+                    Get.back();
+                    try {
+                      Get.find<MainNavigationController>().changeTab(3);
+                    } catch (_) {
+                      Get.toNamed(AppRoutes.wishlist);
+                    }
+                  },
+                ),
+                const Divider(),
+                _buildDrawerItem(
+                  context,
+                  icon: Icons.settings_outlined,
+                  title: 'Settings',
+                  onTap: () {
+                    Get.back();
+                    Get.toNamed(AppRoutes.settings);
+                  },
+                ),
+                _buildDrawerItem(
+                  context,
+                  icon: Icons.help_outline,
+                  title: 'Help & FAQ',
+                  onTap: () {
+                    Get.back();
+                    Get.toNamed(AppRoutes.help);
+                  },
+                ),
+                _buildDrawerItem(
+                  context,
+                  icon: Icons.info_outline,
+                  title: 'About Us',
+                  onTap: () {
+                    Get.back();
+                    Get.toNamed(AppRoutes.aboutus);
+                  },
                 ),
               ],
             ),
           ),
+
+          // Logout
+          if (profileController != null)
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: InkWell(
+                onTap: () {
+                  Get.back();
+                  profileController!.logout();
+                },
+                borderRadius: BorderRadius.circular(8),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                      vertical: 12, horizontal: 16),
+                  decoration: BoxDecoration(
+                    color: AppColors.error.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.logout,
+                        color: AppColors.error,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Logout',
+                        style: AppTextStyles.bodyLarge.copyWith(
+                          color: AppColors.error,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          const SizedBox(height: 16),
         ],
       ),
     );
   }
 
-  Widget _buildDrawerItem({
+  Widget _buildDrawerItem(
+    BuildContext context, {
     required IconData icon,
     required String title,
     required VoidCallback onTap,
-    bool isDestructive = false,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return ListTile(
       leading: Icon(
         icon,
-        color: isDestructive ? AppColors.error : AppColors.primary,
+        color: isDark ? AppColors.primary : AppColors.textSecondaryLight,
       ),
       title: Text(
         title,
-        style: AppTextStyles.bodyLarge.copyWith(
-          color: isDestructive ? AppColors.error : AppColors.textPrimary,
+        style: AppTextStyles.bodyMedium.copyWith(
+          fontWeight: FontWeight.w600,
+          color: isDark ? AppColors.textPrimary : AppColors.textPrimaryLight,
         ),
       ),
       onTap: onTap,
       trailing: Icon(
         Icons.arrow_forward_ios,
-        size: 16,
-        color: AppColors.textSecondary,
-      ),
-    );
-  }
-
-  void _showLogoutDialog() {
-    Get.dialog(
-      AlertDialog(
-        backgroundColor: AppColors.surface,
-        title: Text(
-          'Logout',
-          style: AppTextStyles.h3.copyWith(color: AppColors.textPrimary),
-        ),
-        content: Text(
-          'Are you sure you want to logout?',
-          style: AppTextStyles.bodyLarge.copyWith(
-            color: AppColors.textSecondary,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: Text(
-              'Cancel',
-              style: AppTextStyles.bodyLarge.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ),
-          TextButton(
-            onPressed: () {
-              Get.back();
-              // Clear all data and go to login
-              Get.offAllNamed(AppRoutes.login);
-            },
-            child: Text(
-              'Logout',
-              style: AppTextStyles.bodyLarge.copyWith(color: AppColors.error),
-            ),
-          ),
-        ],
+        size: 14,
+        color: isDark ? AppColors.textSecondary : AppColors.textSecondaryLight,
       ),
     );
   }

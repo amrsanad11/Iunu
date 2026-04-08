@@ -17,13 +17,17 @@ class CheckoutScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final addressController = Get.find<AddressController>();
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? AppColors.background
+          : AppColors.backgroundLight,
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         elevation: 0,
         title: Text(
           'Checkout',
-          style: AppTextStyles.h3.copyWith(color: Colors.white),
+          style: AppTextStyles.h3.copyWith(color: Theme.of(context).brightness == Brightness.dark
+          ? AppColors.background
+          : AppColors.backgroundLight),
         ),
       ),
       body: GetBuilder<CheckoutController>(
@@ -37,13 +41,13 @@ class CheckoutScreen extends StatelessWidget {
                 // Delivery Address Section
                 Text('Delivery Address', style: AppTextStyles.h3),
                 const SizedBox(height: 12),
-                _buildAddressSection(controller, addressController),
+                _buildAddressSection(context, controller, addressController),
                 const SizedBox(height: 24),
 
                 // Payment Method Section
                 Text('Payment Method', style: AppTextStyles.h3),
                 const SizedBox(height: 12),
-                _buildPaymentMethods(controller),
+                _buildPaymentMethods(context, controller),
                 const SizedBox(height: 24),
 
                 // Order Summary
@@ -72,6 +76,7 @@ class CheckoutScreen extends StatelessWidget {
   }
 
   Widget _buildAddressSection(
+    BuildContext context,
     CheckoutController controller,
     AddressController addressController,
   ) {
@@ -80,6 +85,13 @@ class CheckoutScreen extends StatelessWidget {
         onTap: () {
           Get.defaultDialog(
             title: 'Select Address',
+            titleStyle: TextStyle(
+              color:  AppColors.primary
+            ),
+            backgroundColor: Theme.of(context).brightness == Brightness.dark
+                ? AppColors.background
+                : AppColors.backgroundLight,
+            
             content: Container(
               width: Get.width * 0.8, // ← مهم جدًا
               height: 200,
@@ -89,7 +101,13 @@ class CheckoutScreen extends StatelessWidget {
                   return ListTile(
                     title: Text(
                       addressController.addresses[index]['full_name'],
-                      style: AppTextStyles.bodyLarge,
+                      style: TextStyle(
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? AppColors.textPrimary
+                            : AppColors.textPrimaryLight,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      
                     ),
                     subtitle: Text(
                       '${addressController.addresses[index]['street']},'
@@ -97,8 +115,14 @@ class CheckoutScreen extends StatelessWidget {
                       '${addressController.addresses[index]['state']} '
                       '${addressController.addresses[index]['phone']} '
                       '${addressController.addresses[index]['country']}',
+                      style: TextStyle(
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? AppColors.textSecondary
+                          : AppColors.textSecondaryLight,
                     ),
-                    trailing: const Icon(Icons.arrow_forward_ios),
+                    ),
+                    
+                    trailing: const Icon(Icons.arrow_forward_ios , color: AppColors.primary,),
                     onTap: () {
                       controller.selectAddress(
                         addressController.addresses[index],
@@ -114,15 +138,26 @@ class CheckoutScreen extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: Theme.of(context).brightness == Brightness.dark
+                ? AppColors.surface
+                : AppColors.surfaceLight,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.border),
+            border: Border.all(
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? AppColors.border
+                  : AppColors.borderLight,
+            ),
           ),
           child: Row(
             children: [
               Icon(Icons.add_location_alt, color: AppColors.primary),
               const SizedBox(width: 12),
-              Text('Select Delivery Address', style: AppTextStyles.bodyLarge),
+              Text('Select Delivery Address', style: TextStyle (
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? AppColors.textPrimary
+                    : AppColors.textPrimaryLight,
+                // fontWeight: FontWeight.w600,
+              )),
               const Spacer(),
               Icon(
                 Icons.arrow_forward_ios,
@@ -138,7 +173,9 @@ class CheckoutScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: Theme.of(context).brightness == Brightness.dark
+            ? AppColors.surface
+            : AppColors.surfaceLight,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.primary),
       ),
@@ -150,7 +187,10 @@ class CheckoutScreen extends StatelessWidget {
             children: [
               Text(
                 controller.selectedAddress!['full_name'] ?? '',
-                style: AppTextStyles.bodyLarge.copyWith(
+                style: TextStyle(
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? AppColors.textPrimary
+                      : AppColors.textPrimaryLight,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -167,6 +207,12 @@ class CheckoutScreen extends StatelessWidget {
                           return ListTile(
                             title: Text(
                               addressController.addresses[index]['full_name'],
+                              style: TextStyle(
+                                color: Theme.of(context).brightness == Brightness.dark
+                                    ? AppColors.textPrimary
+                                    : AppColors.textPrimaryLight,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                             subtitle: Text(
                               '${addressController.addresses[index]['street']},'
@@ -174,8 +220,14 @@ class CheckoutScreen extends StatelessWidget {
                               '${addressController.addresses[index]['state']} '
                               '${addressController.addresses[index]['phone']} '
                               '${addressController.addresses[index]['country']}',
+                              style: TextStyle(
+                                color: Theme.of(context).brightness == Brightness.dark
+                                    ? AppColors.textSecondary
+                                    : AppColors.textSecondaryLight,
+                              ),
                             ),
-                            trailing: const Icon(Icons.arrow_forward_ios),
+
+                            trailing: const Icon(Icons.arrow_forward_ios , color: AppColors.primary,),
                             onTap: () {
                               controller.selectAddress(
                                 addressController.addresses[index],
@@ -188,30 +240,42 @@ class CheckoutScreen extends StatelessWidget {
                     ),
                   );
                 },
-                child: const Text('Change'),
+                child: const Text('Change' , style: TextStyle(color: AppColors.primary),),
               ),
             ],
           ),
           const SizedBox(height: 8),
           Text(
             '${controller.selectedAddress!['street']}, ${controller.selectedAddress!['city']}',
-            style: AppTextStyles.bodyMedium,
+            style: TextStyle(
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? AppColors.textSecondary
+                  : AppColors.textSecondaryLight,
+            ),
           ),
           Text(
             '${controller.selectedAddress!['state']} ${controller.selectedAddress!['country']}',
-            style: AppTextStyles.bodyMedium,
+            style: TextStyle(
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? AppColors.textSecondary
+                  : AppColors.textSecondaryLight,
+            ),
           ),
           const SizedBox(height: 4),
           Text(
             controller.selectedAddress!['phone'] ?? '',
-            style: AppTextStyles.bodySmall,
+            style: TextStyle(
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? AppColors.textSecondary
+                  : AppColors.textSecondaryLight,
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildPaymentMethods(CheckoutController controller) {
+  Widget _buildPaymentMethods(BuildContext context, CheckoutController controller) {
     final methods = [
       {'id': 'card', 'name': 'Credit/Debit Card', 'icon': Icons.credit_card},
       {'id': 'wallet', 'name': 'Wallet', 'icon': Icons.account_balance_wallet},
@@ -231,10 +295,17 @@ class CheckoutScreen extends StatelessWidget {
             margin: const EdgeInsets.only(bottom: 12),
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? AppColors.surface
+                  : AppColors.surfaceLight,
+                  
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: isSelected ? AppColors.primary : AppColors.border,
+                color: isSelected
+                    ? AppColors.primary
+                    : (Theme.of(context).brightness == Brightness.dark
+                        ? AppColors.border
+                        : AppColors.borderLight),
                 width: isSelected ? 2 : 1,
               ),
             ),
@@ -250,6 +321,9 @@ class CheckoutScreen extends StatelessWidget {
                 Text(
                   method['name'] as String,
                   style: AppTextStyles.bodyLarge.copyWith(
+                    color: isSelected
+                        ? AppColors.primary
+                        : AppColors.textSecondary,
                     fontWeight: isSelected
                         ? FontWeight.w600
                         : FontWeight.normal,

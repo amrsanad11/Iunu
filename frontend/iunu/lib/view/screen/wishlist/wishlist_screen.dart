@@ -43,7 +43,7 @@ class WishlistScreen extends StatelessWidget {
               itemCount: controller.wishlistItems.length,
               itemBuilder: (context, index) {
                 final item = controller.wishlistItems[index];
-                return _buildWishlistCard(item, controller);
+                return _buildWishlistCard(context, item, controller);
               },
             ),
       // ),
@@ -52,6 +52,7 @@ class WishlistScreen extends StatelessWidget {
   }
 
   Widget _buildWishlistCard(
+    BuildContext context,
     Map<String, dynamic> item,
     WishlistController controller,
   ) {
@@ -85,16 +86,22 @@ class WishlistScreen extends StatelessWidget {
 
     List<String> images = parseProductImages(item['product_image']);
     String? imageUrl = images.isNotEmpty ? images.first : null;
-    String? image = imageUrl != null ? '${AppLink.baseUrl}$imageUrl' : null;
+    String? image = imageUrl != null ? '${AppLink.baseUrl}/upload$imageUrl' : null;
     String productId = item['product_id'] ?? item['id'] ?? '';
 
     return GestureDetector(
       onTap: () => controller.goToProduct(productId),
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: Theme.of(context).brightness == Brightness.dark
+              ? AppColors.surface
+              : AppColors.surfaceLight,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(
+            color: Theme.of(context).brightness == Brightness.dark
+                ? AppColors.border
+                : AppColors.borderLight,
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,7 +114,9 @@ class WishlistScreen extends StatelessWidget {
                   Container(
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      color: AppColors.background,
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? AppColors.background
+                          : AppColors.backgroundLight,
                       borderRadius: const BorderRadius.vertical(
                         top: Radius.circular(12),
                       ),

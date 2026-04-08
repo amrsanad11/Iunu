@@ -1,10 +1,14 @@
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 import datetime
 import decimal
-from sqlalchemy import CHAR, DateTime, Double, Index, text
+from sqlalchemy import DateTime, Double, Index, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.schema import ForeignKeyConstraint
 from .base import Base
+if TYPE_CHECKING:
+    from .users import Users
+    from .wallettransactions import WalletTransactions
 
 
 class Wallets(Base):
@@ -15,8 +19,8 @@ class Wallets(Base):
         Index('idx_wallet_user', 'user_id', unique=True)
     )
 
-    id: Mapped[str] = mapped_column(CHAR(36), primary_key=True)
-    user_id: Mapped[str] = mapped_column(CHAR(36), nullable=False)
+    id: Mapped[str] = mapped_column(UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()"))
+    user_id: Mapped[str] = mapped_column(UUID(as_uuid=True), nullable=False)
     balance: Mapped[Optional[decimal.Decimal]] = mapped_column(
         Double(asdecimal=True), server_default=text('0'))
     created_at: Mapped[Optional[datetime.datetime]] = mapped_column(
