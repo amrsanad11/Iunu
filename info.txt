@@ -1,0 +1,61 @@
+
+Primary: Gold (#D4AF37)
+
+Secondary: Sandstone (#C2A37A), Deep Brown (#4B3A2F)
+
+Accent: Muted Ivory (#F5F1E7)
+
+Typography: Elegant serif fonts, luxurious, readable, classy
+
+Visual style: Inspired by ancient Egypt aesthetics (hieroglyph motifs, sun disk, falcon wings), subtle, not overwhelming
+
+User Persona & Life:
+Target user: A-Class Egyptians (High Net Worth Individuals)
+
+Interests: Timeless fashion, limited collections, luxury lifestyle
+
+Age range: 25-55
+
+User goals: Discover premium clothes, browse curated collections, seamless shopping, exclusive offers, VIP experience
+
+Features & Flow:
+Splash Screen – Brand logo (Iunu) with subtle golden animation
+
+Onboarding – Short intro screens showing brand story, heritage, and luxury feel
+
+Home Screen – Featured collections, top products, categories, banners
+
+Search & Filters – Advanced filtering (size, color, category, collection, new arrivals)
+
+Product Page – High-quality images, zoom, description, material details, price, availability
+
+Add to Cart & Wishlist – Smooth animations, quantity selector
+
+Shopping Cart – Cart overview, edit items, apply discounts
+
+Checkout Flow – Multiple payment options (Credit Card, Apple Pay, PayPal), address selection, promo codes
+
+User Profile – Order history, wishlist, payment methods, personal details
+
+Order Tracking – Live tracking of shipped orders
+
+Notifications – Personalized recommendations, offers, reminders
+
+Exclusive Membership / VIP – Access to limited editions, early drops, loyalty points
+
+Settings & Support – Contact support, preferences, logout
+
+UX/UI Notes:
+Minimalistic and spacious layouts to emphasize luxury
+
+Smooth animations and transitions for all actions
+
+High-quality product images
+
+Consistent brand color palette and typography
+
+User flow should be intuitive: Discovery → Product → Cart → Checkout → Delivery
+
+Create high-fidelity screens for mobile (iOS and Android) showing all the above features. Ensure the design reflects Old Money luxury and Egyptian aristocratic heritage.
+
+
