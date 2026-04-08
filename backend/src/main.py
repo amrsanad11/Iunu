@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from contextlib import asynccontextmanager
 from dotenv import load_dotenv
 import uvicorn
-
+ 
 from utils.observability.setup import setup_observability
 from databases_connection.postgres_db import engine, get_db
 from helpers.config import get_settings
