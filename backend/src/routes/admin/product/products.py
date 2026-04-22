@@ -3,12 +3,13 @@
 from typing import Optional, List
 from decimal import Decimal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Form, File, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, Query, Form, File, UploadFile , status
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, or_, desc, asc
+from sqlalchemy import delete, select, func, or_, desc, asc
 
 from models.postgresql.users import Users
 from models.postgresql.products import Products
+from models.postgresql.wishlists import Wishlists as Wishlist
 from core.dependencies import require_role
 from databases_connection.postgres_db import get_db
 from core.upload import save_image
@@ -20,6 +21,10 @@ from schemas.admin.schemas_seller.product.product_schemas import (
     ProductStatusResponse,
     ProductCreateResponse,
 )
+
+import uuid
+import json
+
 
 router = APIRouter()
 
@@ -626,30 +631,74 @@ async def update_product(
         "data": {"id": product.id, "name": product.name},
     }
 
-
 @router.delete("/delete/{product_id}")
 async def delete_product(
     product_id: str,
     current_user: Users = Depends(require_role("admin")),
     db: AsyncSession = Depends(get_db),
 ):
-    """Delete product"""
+    """Delete product and clean up related wishlists"""
+    
+    # First, check if product exists
     result = await db.execute(
-        select(Products).filter(
-            Products.id == product_id
-        )
+        select(Products).where(Products.id == product_id)
     )
     product = result.scalar_one_or_none()
 
     if not product:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Product not found"
+            status_code=status.HTTP_404_NOT_FOUND, 
+            detail="Product not found"
         )
 
-    await db.delete(product)
-    await db.commit()
+    try:
+        # Step 1: Remove references from wishlists (prevents NOT NULL violation)
+        await db.execute(
+            delete(Wishlist).where(Wishlist.product_id == product_id)
+        )
 
-    return {"status": "success", "message": "Product deleted successfully"}
+        # Step 2: Delete the product
+        await db.delete(product)
+
+        # Step 3: Commit the transaction
+        await db.commit()
+
+        return {
+            "status": "success", 
+            "message": "Product deleted successfully"
+        }
+
+    except Exception as e:
+        await db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to delete product: {str(e)}"
+        )
+# @router.delete("/delete/{product_id}")
+# async def delete_product(
+#     product_id: str,
+#     current_user: Users = Depends(require_role("admin")),
+#     db: AsyncSession = Depends(get_db),
+# ):
+#     """Delete product"""
+#     result = await db.execute(
+#         select(Products).filter(
+#             Products.id == product_id
+#         )
+#     )
+#     product = result.scalar_one_or_none()
+
+#     if not product:
+#         raise HTTPException(
+#             status_code=status.HTTP_404_NOT_FOUND, detail="Product not found"
+#         )
+    
+#     await db.execute(delete(Wishlist).where(Wishlist.product_id == product_id))
+
+#     await db.delete(product)
+#     await db.commit()
+
+#     return {"status": "success", "message": "Product deleted successfully"}
 
 
 @router.post("/activate/{product_id}", response_model=ProductStatusResponse)

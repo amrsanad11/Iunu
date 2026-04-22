@@ -44,7 +44,7 @@ async def get_categories(db: AsyncSession = Depends(get_db)):
         ],
     }
 
-
+ 
 
 @router.get("/details/{category_id}", response_model=GetCategorySuccess)
 async def get_category_details(category_id: str, db: AsyncSession = Depends(get_db)):

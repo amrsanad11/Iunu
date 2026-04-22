@@ -223,8 +223,8 @@ class ProductCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     // Name
-                    Row(
-                      children: [
+                    // Row(
+                    //   children: [
                         Text(
                           name,
                           style: AppTextStyles.bodyMedium.copyWith(
@@ -236,8 +236,8 @@ class ProductCard extends StatelessWidget {
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
                         ),
-                      ],
-                    ),
+                    //   ],
+                    // ),
                     // Rating
                     if (rating != null && rating > 0)
                       Row(

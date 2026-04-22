@@ -60,7 +60,7 @@ class IunuApp extends StatelessWidget {
     String initialRoute = _getInitialRoute(myServices);
 
     return GetMaterialApp(
-      title: 'MYPLAZA',
+      title: 'IUNU',
       debugShowCheckedModeBanner: false,
 
       // Theme with reactive updates

@@ -1,3 +1,4 @@
+import 'package:iunu/apilinks.dart';
 import 'package:iunu/controller/categories/categories_controller.dart';
 import 'package:iunu/core/class/handlingdataview.dart';
 import 'package:iunu/core/theme/app_colors.dart';
@@ -72,21 +73,37 @@ class CategoriesScreen extends StatelessWidget {
                                   : AppColors.primary.withOpacity(0.1),
                               shape: BoxShape.circle,
                             ),
-                            child: category['icon'] != null
-                                ? Center(
-                                    child: Text(
-                                      category['icon'] ?? '',
-                                      style: const TextStyle(
-                                        fontSize: 28,
-                                      ),
-                                    ),
+                            child:
+                            // this for image 
+                            category['images'] != null
+                                ? Image.network(
+                                    "${AppLink.baseUrl}/upload${category['images']}",
+                                    width: 32,
+                                    height: 32,
+                                    fit: BoxFit.contain,
                                   )
                                 : const Icon(
                                     Icons.category_outlined,
                                     size: 32,
                                     color: AppColors.primary,
-                                  ),
-                          ),
+                                  ),  
+                                ),
+                            // this for icon 
+                            // category['icon'] != null
+                            //     ? Center(
+                            //         child: Text(
+                            //           category['icon'] ?? '',
+                            //           style: const TextStyle(
+                            //             fontSize: 28,
+                            //           ),
+                            //         ),
+                            //       )
+                            //     : const Icon(
+                            //         Icons.category_outlined,
+                            //         size: 32,
+                            //         color: AppColors.primary,
+                            //       ),
+                          
                           const SizedBox(height: 16),
                           Padding(
                             padding: const EdgeInsets.symmetric(

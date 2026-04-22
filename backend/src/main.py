@@ -4,8 +4,7 @@ import sys
 if sys.platform == "win32":
     # Use ProactorEventLoop which uses IOCP (much better on Windows, no select() limit)
     asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
-    
-    
+
 
 from fastapi import FastAPI, Depends
 from sqlalchemy import text
@@ -13,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from contextlib import asynccontextmanager
 from dotenv import load_dotenv
 import uvicorn
- 
+
 from utils.observability.setup import setup_observability
 from databases_connection.postgres_db import engine, get_db
 from helpers.config import get_settings
@@ -126,7 +125,7 @@ async def root():
     }
 
 
-app.mount("/api/v1/upload", StaticFiles(directory="images"), name="upload")
+app.mount("/api/v1/images", StaticFiles(directory="images"), name="images")
 
 
 # ✅ Import and Register Routers
@@ -308,9 +307,6 @@ app.include_router(
     prefix="/api/v1/admin/payouts",
     tags=["Admin - Payouts"],
 )
-
-
-
 
 
 if __name__ == "__main__":

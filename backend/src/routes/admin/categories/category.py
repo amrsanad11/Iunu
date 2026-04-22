@@ -2,6 +2,7 @@
 
 from typing import List
 import json
+import uuid
 
 from fastapi import APIRouter, Depends, File, HTTPException, status, Form, UploadFile
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -108,7 +109,7 @@ async def update_category(
 
 @router.delete("/delete/{category_id}")
 async def delete_category(
-    category_id: int,
+    category_id: uuid.UUID,
     current_user: Users = Depends(require_role("admin")),
     db: AsyncSession = Depends(get_db),
 ):

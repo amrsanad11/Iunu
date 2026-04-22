@@ -21,6 +21,15 @@ class CustomDrawer extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Drawer(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.horizontal(right: Radius.circular(60)),
+        side: BorderSide(
+          color: isDark ? AppColors.border : AppColors.borderLight,
+          width: 1,
+        ),
+      ),
+      elevation: 16,
+      width: MediaQuery.of(context).size.width * 0.75,
       backgroundColor: isDark ? AppColors.surface : AppColors.surfaceLight,
       child: Column(
         children: [

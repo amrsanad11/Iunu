@@ -73,13 +73,18 @@ class ProductDetailsScreen extends StatelessWidget {
                               children: [
                                 Text(
                                   'Quantity:',
-                                  style: AppTextStyles.bodyLarge,
+                                  style:
+                                      AppTextStyles.bodyMedium.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                                 const SizedBox(width: 16),
                                 Container(
                                   decoration: BoxDecoration(
                                     border: Border.all(
-                                      color: Theme.of(context).brightness == Brightness.dark
+                                      color:
+                                          Theme.of(context).brightness ==
+                                              Brightness.dark
                                           ? AppColors.border
                                           : AppColors.borderLight,
                                     ),
@@ -95,6 +100,11 @@ class ProductDetailsScreen extends StatelessWidget {
                                         controller.quantity.toString(),
                                         style: AppTextStyles.bodyLarge.copyWith(
                                           fontWeight: FontWeight.bold,
+                                          color:
+                                              Theme.of(context).brightness ==
+                                                  Brightness.dark
+                                              ? Colors.white
+                                              : Colors.black,
                                         ),
                                       ),
                                       IconButton(
@@ -132,7 +142,10 @@ class ProductDetailsScreen extends StatelessWidget {
                               const SizedBox(height: 12),
                               ...controller.reviews
                                   .take(3)
-                                  .map((review) => _buildReviewItem(context, review)),
+                                  .map(
+                                    (review) =>
+                                        _buildReviewItem(context, review),
+                                  ),
                             ],
                           ],
                         ),
@@ -145,7 +158,10 @@ class ProductDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildImageGallery(BuildContext context, ProductDetailsController controller) {
+  Widget _buildImageGallery(
+    BuildContext context,
+    ProductDetailsController controller,
+  ) {
     List<String> images = [];
     if (controller.product!['images'] != null &&
         controller.product!['images'].isNotEmpty) {

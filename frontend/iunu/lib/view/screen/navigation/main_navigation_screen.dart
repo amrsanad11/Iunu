@@ -19,11 +19,38 @@ class MainNavigationScreen extends StatelessWidget {
       builder: (controller) {
         return Scaffold(
           appBar: AppBar(
-            title: const Text('IUNU'),
+            title: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+
+              children: [
+
+                // CircleAvatar(
+                //   radius: 18,
+                //   backgroundImage: AssetImage('assets/images/amro.png'),
+                //   backgroundColor: Colors.white,
+                // ),
+                // const SizedBox(width: 8),
+                Text('𓂀',  style: TextStyle(
+                  fontSize: 35),
+                // style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Theme.of(context).brightness == Brightness.dark
+                //       ? AppColors.surfaceLight
+                //       : AppColors.surface,
+                //   fontWeight: FontWeight.bold,
+                // )
+                ),
+                const SizedBox(width: 8),
+              ],
+            ),
+
+            centerTitle: true,
             actions: [
-               IconButton(
+              IconButton(
                 icon: const Icon(Icons.notifications),
                 onPressed: () => Get.toNamed(AppRoutes.notifications),
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? AppColors.surfaceLight
+                    : AppColors.surface,
               ),
               // IconButton(
               //   icon: const Icon(Icons.shopping_cart),
@@ -32,6 +59,9 @@ class MainNavigationScreen extends StatelessWidget {
               IconButton(
                 icon: const Icon(Icons.search),
                 onPressed: () => Get.toNamed(AppRoutes.search),
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? AppColors.surfaceLight
+                    : AppColors.surface,
               ),
             ],
           ),
@@ -45,7 +75,7 @@ class MainNavigationScreen extends StatelessWidget {
               ProfileScreen(),
             ],
           ),
-          drawer:  CustomDrawer(),
+          drawer: CustomDrawer(),
           bottomNavigationBar: _buildBottomNavigationBar(controller),
         );
       },
@@ -67,48 +97,48 @@ class MainNavigationScreen extends StatelessWidget {
             ),
           ],
         ),
-      child: SafeArea(
-        child: BottomNavigationBar(
-          currentIndex: controller.currentIndex,
-          onTap: controller.changeTab,
-          type: BottomNavigationBarType.fixed,
-          backgroundColor: Theme.of(context).brightness == Brightness.dark
-              ? AppColors.surface
-              : AppColors.surfaceLight,
-          selectedItemColor: AppColors.primary,
-          unselectedItemColor: AppColors.textSecondary,
-          showUnselectedLabels: true,
-          elevation: 0,
-          items: const [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.home_outlined),
-              activeIcon: Icon(Icons.home),
-              label: 'Home',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.category_outlined),
-              activeIcon: Icon(Icons.category),
-              label: 'Categories',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.shopping_cart_outlined),
-              activeIcon: Icon(Icons.shopping_cart),
-              label: 'Cart',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.favorite_border),
-              activeIcon: Icon(Icons.favorite),
-              label: 'Wishlist',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.person_outline),
-              activeIcon: Icon(Icons.person),
-              label: 'Profile',
-            ),
-          ],
+        child: SafeArea(
+          child: BottomNavigationBar(
+            currentIndex: controller.currentIndex,
+            onTap: controller.changeTab,
+            type: BottomNavigationBarType.fixed,
+            backgroundColor: Theme.of(context).brightness == Brightness.dark
+                ? AppColors.surface
+                : AppColors.surfaceLight,
+            selectedItemColor: AppColors.primary,
+            unselectedItemColor: AppColors.textSecondary,
+            showUnselectedLabels: true,
+            elevation: 0,
+            items: const [
+              BottomNavigationBarItem(
+                icon: Icon(Icons.home_outlined),
+                activeIcon: Icon(Icons.home),
+                label: 'Home',
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.category_outlined),
+                activeIcon: Icon(Icons.category),
+                label: 'Categories',
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.shopping_cart_outlined),
+                activeIcon: Icon(Icons.shopping_cart),
+                label: 'Cart',
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.favorite_border),
+                activeIcon: Icon(Icons.favorite),
+                label: 'Wishlist',
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.person_outline),
+                activeIcon: Icon(Icons.person),
+                label: 'Profile',
+              ),
+            ],
+          ),
         ),
       ),
-    )
     );
   }
 }
