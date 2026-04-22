@@ -53,14 +53,14 @@ class HomeScreen extends StatelessWidget {
               /// 🔥 HEADER IMAGE
               Container(
                 width: double.infinity,
-                height: MediaQuery.of(context).size.height * 0.45,
+                height: MediaQuery.of(context).size.height * 0.55,
                 decoration: BoxDecoration(
                   color: Theme.of(context).brightness == Brightness.dark
                       ? AppColors.surfaceLight
                       : AppColors.surfaceLight,
                   // borderRadius: BorderRadius.circular(16),
                   image: DecorationImage(
-                    image: AssetImage('assets/images/mainlogo.png'),
+                    image: AssetImage('assets/images/watch.png'),
                     fit: BoxFit.cover,
                   ),
                 ),
@@ -104,7 +104,7 @@ class HomeScreen extends StatelessWidget {
         height: height,
         decoration: BoxDecoration(
           image: DecorationImage(
-            image: AssetImage('assets/images/mainlogo.png'),
+            image: AssetImage('assets/images/watch.png'),
             fit: BoxFit.cover,
           ),
           borderRadius: BorderRadius.circular(16),

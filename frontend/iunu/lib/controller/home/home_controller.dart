@@ -2,6 +2,7 @@ import 'package:iunu/apilinks.dart';
 import 'package:iunu/core/class/StatusRequest.dart';
 import 'package:iunu/core/functions/handlingdata.dart';
 import 'package:iunu/data/datasource/remote/home/home_data.dart';
+import 'package:iunu/view/screen/categories/categories_screen.dart';
 import 'package:iunu/view/screen/categories/categroes_from_home.dart';
 import 'package:get/get.dart';
 

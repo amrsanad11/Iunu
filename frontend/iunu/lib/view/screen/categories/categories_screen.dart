@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:iunu/apilinks.dart';
 import 'package:iunu/controller/categories/categories_controller.dart';
 import 'package:iunu/core/class/handlingdataview.dart';
@@ -27,17 +29,38 @@ class CategoriesScreen extends StatelessWidget {
               // RefreshIndicator(
               //     onRefresh: controller.refresh,
               //     child:
-              GridView.builder(
+              ListView.builder(
                 padding: const EdgeInsets.all(16),
-                gridDelegate:  const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  childAspectRatio: 1,
-                  crossAxisSpacing: 12,
-                  mainAxisSpacing: 12,
-                ),
                 itemCount: controller.categories.length,
                 itemBuilder: (context, index) {
                   final category = controller.categories[index];
+                  String getImagePath(dynamic image) {
+                    if (image == null) return "";
+
+                    try {
+                      // لو جاي String فيه JSON List
+                      if (image is String && image.startsWith('[')) {
+                        final decoded = jsonDecode(image);
+                        if (decoded is List && decoded.isNotEmpty) {
+                          return decoded[0]; // 👈 بدون أي تعديل على المسار
+                        }
+                      }
+
+                      // لو List طبيعي
+                      if (image is List && image.isNotEmpty) {
+                        return image[0];
+                      }
+
+                      // لو String عادي
+                      if (image is String) {
+                        return image;
+                      }
+                    } catch (_) {}
+
+                    return "";
+                  }
+
+                  final path = getImagePath(category['image_url']);
                   return GestureDetector(
                     onTap: () => controller.goToCategoryProducts(
                       category['id'],
@@ -45,81 +68,53 @@ class CategoriesScreen extends StatelessWidget {
                       category,
                     ),
                     child: Container(
+                      margin: const EdgeInsets.only(bottom: 16),
+                      height: 120,
                       decoration: BoxDecoration(
-                        color:
-                            isDark ? AppColors.surface : AppColors.surfaceLight,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color:
-                              isDark ? AppColors.border : AppColors.borderLight,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.05),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
+                        color: Theme.of(context).brightness == Brightness.dark
+                      ? AppColors.surfaceLight
+                      : Colors.grey[200],
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                      child: Row(
                         children: [
-                          Container(
-                            width: 64,
-                            height: 64,
-                            decoration: BoxDecoration(
-                              color: isDark
-                                  ? AppColors.primary.withOpacity(0.15)
-                                  : AppColors.primary.withOpacity(0.1),
-                              shape: BoxShape.circle,
-                            ),
-                            child:
-                            // this for image 
-                            category['images'] != null
-                                ? Image.network(
-                                    "${AppLink.baseUrl}/upload${category['images']}",
-                                    width: 32,
-                                    height: 32,
-                                    fit: BoxFit.contain,
-                                  )
-                                : const Icon(
-                                    Icons.category_outlined,
-                                    size: 32,
-                                    color: AppColors.primary,
-                                  ),  
-                                ),
-                            // this for icon 
-                            // category['icon'] != null
-                            //     ? Center(
-                            //         child: Text(
-                            //           category['icon'] ?? '',
-                            //           style: const TextStyle(
-                            //             fontSize: 28,
-                            //           ),
-                            //         ),
-                            //       )
-                            //     : const Icon(
-                            //         Icons.category_outlined,
-                            //         size: 32,
-                            //         color: AppColors.primary,
-                            //       ),
-                          
-                          const SizedBox(height: 16),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                            ),
-                            child: Text(
-                              category['name'] ?? '',
-                              style: AppTextStyles.bodyMedium.copyWith(
-                                fontWeight: FontWeight.w600,
-                                color: isDark
-                                    ? AppColors.textPrimary
-                                    : AppColors.textPrimaryLight,
+                          // TEXT
+                          Expanded(
+                            flex: 2,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
                               ),
-                              textAlign: TextAlign.center,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
+                              child: Text(
+                                (category['name'] ?? '').toUpperCase(),
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w500,
+                                  letterSpacing: 2,
+                                ),
+                              ),
+                            ),
+                          ),
+
+                          // IMAGE
+                          Expanded(
+                            flex: 3,
+                            child: ClipRRect(
+                              borderRadius: const BorderRadius.horizontal(
+                                right: Radius.circular(12),
+                              ),
+                              child: category['image_url'] != null
+                                  ? Image.network(
+                                      '${AppLink.baseUrl}$path',
+                                      fit: BoxFit.contain,
+
+                                      errorBuilder: (_, __, ___) =>
+                                          const Icon(Icons.image_not_supported),
+                                    )
+                                  : Container(
+                                      color: Colors.grey[300],
+                                      child: const Icon(Icons.image, size: 40),
+                                    ),
                             ),
                           ),
                         ],
@@ -129,7 +124,6 @@ class CategoriesScreen extends StatelessWidget {
                 },
               ),
       ),
-      // ),
     );
   }
 }
