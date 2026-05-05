@@ -16,7 +16,7 @@ class AuthData {
     XFile? avatar,
   ) async {
     var response = await crud.postWithOneFilePart(
-      AppLink.signUp,
+      ApiLinks.signUp,
       fields: {
         "full_name": username,
         "email": email,
@@ -30,7 +30,7 @@ class AuthData {
   }
 
   login(String email, String password) async {
-    var response = await crud.postData(AppLink.login, {
+    var response = await crud.postData(ApiLinks.login, {
       "email": email,
       "password": password,
     });
@@ -46,7 +46,7 @@ class AuthData {
     XFile? avatar,
   ) async {
     var response = await crud.postWithOneFilePart(
-      AppLink.socialLogin,
+      ApiLinks.socialLogin,
       fields: {
         "provider": provider,
         "provider_id": provider_id,
@@ -60,7 +60,7 @@ class AuthData {
   }
 
   changePassword(String userid, String oldpassword, String newpassword) async {
-    var response = await crud.postData(AppLink.changePassword, {
+    var response = await crud.postData(ApiLinks.changePassword, {
       "userid": userid,
       "old_password": oldpassword,
       "new_password": newpassword,
@@ -69,12 +69,12 @@ class AuthData {
   }
 
   profile(String userid) async {
-    var response = await crud.postData(AppLink.users, {"user_id": userid});
+    var response = await crud.postData(ApiLinks.users, {"user_id": userid});
     return response.fold((l) => l, (r) => r);
   }
 
   resetPassword(String userid, String password) async {
-    var response = await crud.postData(AppLink.resetPassword, {
+    var response = await crud.postData(ApiLinks.resetPassword, {
       "user_id": userid,
       "new_password": password,
     });
@@ -82,38 +82,38 @@ class AuthData {
   }
 
   resetReuest(String email) async {
-    var response = await crud.postData(AppLink.sendOtp, {"email": email});
+    var response = await crud.postData(ApiLinks.sendOtp, {"email": email});
     return response.fold((l) => l, (r) => r);
   }
 
-  updateProfile(
-    String userid,
-    String name,
-    String email,
-    String phone,
-    String bio,
-    File? avatar, // ← nullable
-  ) async {
-    var fields = {
-      "user_id": userid,
-      "name": name,
-      "email": email,
-      "phone": phone,
-      "bio": bio,
-    };
+  // updateProfile(
+  //   String userid,
+  //   String name,
+  //   String email,
+  //   String phone,
+  //   String bio,
+  //   File? avatar, // ← nullable
+  // ) async {
+  //   var fields = {
+  //     "user_id": userid,
+  //     "name": name,
+  //     "email": email,
+  //     "phone": phone,
+  //     "bio": bio,
+  //   };
 
-    Map<String, File> files = {};
-    if (avatar != null) {
-      files['avatar'] = avatar;
-    }
+  //   Map<String, File> files = {};
+  //   if (avatar != null) {
+  //     files['avatar'] = avatar;
+  //   }
 
-    var response = await crud.postMultipart(AppLink.balance, fields, files);
+  //   var response = await crud.postMultipart(ApiLinks.updateProfile, fields, files);
 
-    return response.fold((l) => l, (r) => r);
-  }
+  //   return response.fold((l) => l, (r) => r);
+  // }
 
   verifyCode(String email, String verifycode) async {
-    var response = await crud.postData(AppLink.verifyOtp, {
+    var response = await crud.postData(ApiLinks.verifyOtp, {
       "email": email,
       "code": verifycode,
     });
@@ -121,7 +121,7 @@ class AuthData {
   }
 
   refreshToken(String refreshToken) async {
-    var response = await crud.postData(AppLink.refreshToken, {
+    var response = await crud.postData(ApiLinks.refreshToken, {
       "refresh_token": refreshToken,
     });
     return response.fold((l) => l, (r) => r);

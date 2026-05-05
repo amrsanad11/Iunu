@@ -53,4 +53,16 @@ class AppRoutes {
 
   static const String termsOfService = '/terms-of-service';
   static const String privacyPolicy = '/privacy-policy';
+
+  static const String banners = '/banners';
+  static const String dashboards = '/dashboards';
+
+  static const String payouts = '/payouts';
+  static const String users = '/users';
+  static const String reviews = '/reviews';
+
+
+
+
+
 }

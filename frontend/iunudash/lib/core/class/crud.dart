@@ -63,7 +63,7 @@ class Crud {
 
     try {
       final response = await http.post(
-        Uri.parse(AppLink.refreshToken),
+        Uri.parse(ApiLinks.refreshToken),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({'refresh_token': refreshToken}),
       );
@@ -104,7 +104,7 @@ class Crud {
   // ------------------- POST -------------------
   Future<Either<StatusRequest, Map<String, dynamic>>> postData(
     String url,
-    Map<String, dynamic> data,
+    Map<String, dynamic> data ,
   ) async {
     return _retryIfUnauthorized(() async {
       try {

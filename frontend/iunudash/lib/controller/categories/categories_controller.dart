@@ -1,0 +1,90 @@
+import 'package:get/get.dart';
+import 'package:iunudash/core/class/StatusRequest.dart';
+import 'package:iunudash/core/functions/handlingdata.dart';
+import 'package:iunudash/data/datasource/remote/categories/categories_data.dart';
+
+class CategoriesController extends GetxController {
+  CategoriesData categoriesData = CategoriesData(Get.find());
+  StatusRequest statusRequest = StatusRequest.none;
+  List categories = [];
+  dynamic categoryDetails;
+
+  @override
+  void onInit() {
+    getCategories();
+    super.onInit();
+  }
+
+  getCategories() async {
+    statusRequest = StatusRequest.loading;
+    var response = await categoriesData.getCategories();
+    statusRequest = handlingData(response);
+    if (statusRequest == StatusRequest.success) {
+      if (response['status'] == 'success') {
+        categories = response['categories'] ?? [];
+      } else {
+        statusRequest = StatusRequest.failure;
+      }
+    }
+    update();
+  }
+
+  getCategoryDetails(String id) async {
+    statusRequest = StatusRequest.loading;
+    var response = await categoriesData.getCategoryDetails(id);
+    statusRequest = handlingData(response);
+    if (statusRequest == StatusRequest.success) {
+      if (response['status'] == 'success') {
+        categoryDetails = response['category'] ?? response;
+      } else {
+        statusRequest = StatusRequest.failure;
+      }
+    }
+    update();
+  }
+
+  createCategory(Map<String, dynamic> categoryData) async {
+    statusRequest = StatusRequest.loading;
+    var response = await categoriesData.createCategory(categoryData);
+    statusRequest = handlingData(response);
+    if (statusRequest == StatusRequest.success) {
+      if (response['status'] == 'success') {
+        Get.snackbar('Success', 'Category created successfully');
+        getCategories();
+      } else {
+        statusRequest = StatusRequest.failure;
+      }
+    }
+    update();
+  }
+
+  updateCategory(String id, Map<String, dynamic> categoryData) async {
+    statusRequest = StatusRequest.loading;
+    var response = await categoriesData.updateCategory(id, categoryData);
+    statusRequest = handlingData(response);
+    if (statusRequest == StatusRequest.success) {
+      if (response['status'] == 'success') {
+        Get.snackbar('Success', 'Category updated successfully');
+        getCategories();
+      } else {
+        statusRequest = StatusRequest.failure;
+      }
+    }
+    update();
+  }
+
+  deleteCategory(String id) async {
+    statusRequest = StatusRequest.loading;
+    var response = await categoriesData.deleteCategory(id);
+    statusRequest = handlingData(response);
+    if (statusRequest == StatusRequest.success) {
+      if (response['status'] == 'success') {
+        Get.snackbar('Success', 'Category deleted successfully');
+        getCategories();
+      } else {
+        statusRequest = StatusRequest.failure;
+      }
+    }
+    update();
+  }
+}

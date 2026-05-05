@@ -1,4 +1,4 @@
-class AppLink {
+class ApiLinks {
   // ============================================
   // BASE URL CONFIGURATION
   // ============================================
@@ -84,7 +84,7 @@ class AppLink {
   static const String payoutrequest = '$payoutsurl/request';
 
   // ============================================
-  // ADMIN Product APIs (5 endpoints)
+  // ADMIN Product APIs (13 endpoints)
   // ============================================
   static const String product = '$baseUrl/admin/product';
   static const String products = '$product/list';
