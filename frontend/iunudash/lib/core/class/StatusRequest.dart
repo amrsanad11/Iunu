@@ -1,0 +1,38 @@
+enum StatusRequest {
+  success,
+  failure,
+  serverfailure,
+  offlinefailure,
+  unauthorized,
+  forbidden,
+  notfound,
+  timeout,
+  noInternet,
+  loading,
+  empty,
+  busy,
+  done,
+  none,
+  initial,
+  error,
+  noData,
+  noStatus,
+  noToken,
+  noRefreshToken,
+  invalidData,
+  invalidToken,
+  expiredToken,
+  waiting,
+  processing,
+  completed,
+  cancelled,
+  pending,
+  approved,
+  rejected,
+  shipped,
+  delivered,
+}
+
+extension StatusRequestExtension on StatusRequest {
+  bool get isLoading => this == StatusRequest.loading;
+}

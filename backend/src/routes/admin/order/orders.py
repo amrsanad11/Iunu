@@ -3,8 +3,9 @@
 from typing import Optional
 import json
 from datetime import datetime
+import logging
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Body
+from fastapi import APIRouter, Depends, HTTPException, Query, Body , status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, or_
 
@@ -80,7 +81,7 @@ async def list_all_orders(
                     "total_amount": o.total_amount,
                     "created_at": o.created_at,
                     "updated_at": o.updated_at,
-                    "items": json.loads(o.items) if o.items else [],
+                    "items": o.items,
                     "payment_method": o.payment_method,
                     "delivery_agent_id": o.delivery_agent_id,
                     "cancelled_at": o.cancelled_at,
@@ -127,7 +128,8 @@ async def get_order_details(
             "status": order.status,
             "payment_method": order.payment_method,
             "payment_status": order.payment_status,
-            "items": json.loads(order.items) if order.items else [],
+            # "items": json.loads(order.items) if order.items else [],
+            "items": order.items,
             "total_amount": order.total_amount,
             "created_at": order.created_at,
             "updated_at": order.updated_at,
@@ -184,8 +186,8 @@ async def delete_order(
     return {"status": "success", "message": "Order deleted"}
 
 
-@router.get("/list", response_model=OrderListResponse)
-@router.get("/list", response_model=OrderListResponse)
+
+@router.get("/list/seller", response_model=OrderListResponse)
 async def list_seller_orders(
     status_filter: Optional[str] = Query(None, alias="status"),
     payment_status: Optional[str] = Query(None),
