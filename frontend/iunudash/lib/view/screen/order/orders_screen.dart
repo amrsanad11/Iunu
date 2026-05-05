@@ -51,7 +51,7 @@ class OrdersScreen extends StatelessWidget {
                           ),
                           title: Text(
                             'Order #${order['id'] ?? ''}',
-                            style: AppTextStyles.bodyLarge,
+                            style: TextStyle(color: AppColors.background),
                           ),
                           subtitle: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -61,7 +61,7 @@ class OrdersScreen extends StatelessWidget {
                                 style: AppTextStyles.bodySmall,
                               ),
                               Text(
-                                'Total: \$${order['total'] ?? 0}',
+                                'Total: \$${order['total_amount'] ?? 0}',
                                 style: AppTextStyles.bodySmall,
                               ),
                             ],
@@ -72,6 +72,7 @@ class OrdersScreen extends StatelessWidget {
                                 child: const Text('View Details'),
                                 onTap: () =>
                                     controller.getOrderDetails(order['id']),
+
                               ),
                               PopupMenuItem(
                                 child: const Text('Confirm'),
@@ -92,6 +93,7 @@ class OrdersScreen extends StatelessWidget {
                           ),
                           onTap: () {
                             controller.getOrderDetails(order['id']);
+                            
                           },
                         ),
                       );

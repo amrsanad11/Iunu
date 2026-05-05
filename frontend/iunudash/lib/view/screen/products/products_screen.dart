@@ -74,7 +74,9 @@ class ProductsScreen extends StatelessWidget {
                             itemBuilder: (context) => [
                               PopupMenuItem(
                                 child: const Text('Edit'),
-                                onTap: () {},
+                                onTap: () {
+                                  
+                                },
                               ),
                               PopupMenuItem(
                                 child: const Text('Delete'),

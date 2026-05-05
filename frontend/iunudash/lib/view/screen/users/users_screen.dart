@@ -53,13 +53,13 @@ class UsersScreen extends StatelessWidget {
                           leading: CircleAvatar(
                             backgroundColor: AppColors.primary,
                             child: Text(
-                              (user['name'] ?? 'U')[0].toUpperCase(),
-                              style: const TextStyle(color: Colors.white),
+                              (user['full_name'] ?? 'U')[0].toUpperCase(),
+                              style: const TextStyle(color: Color.fromARGB(255, 44, 43, 43)),
                             ),
                           ),
                           title: Text(
-                            user['name'] ?? 'User',
-                            style: AppTextStyles.bodyLarge,
+                            user['full_name'] ?? 'No name',
+                            style: TextStyle(color: AppColors.background),
                           ),
                           subtitle: Text(
                             user['email'] ?? 'No email',

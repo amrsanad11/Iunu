@@ -86,7 +86,7 @@ class ApiLinks {
   // ============================================
   // ADMIN Product APIs (13 endpoints)
   // ============================================
-  static const String product = '$baseUrl/admin/product';
+  static const String product = '$baseUrl/admin/products';
   static const String products = '$product/list';
   static const String productslistall = '$product/list/all';
   static const String productstats = '$product/stats';

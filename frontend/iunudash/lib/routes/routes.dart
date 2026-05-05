@@ -3,6 +3,7 @@ import 'package:iunudash/binding/auth/auth_binding.dart';
 import 'package:iunudash/binding/banners/banners_binding.dart';
 import 'package:iunudash/binding/categories/categories_binding.dart';
 import 'package:iunudash/binding/dashboards/dashboards_binding.dart';
+import 'package:iunudash/binding/home/home_binding.dart';
 import 'package:iunudash/binding/onboarding/onboarding_binding.dart';
 import 'package:iunudash/binding/order/orders_binding.dart';
 import 'package:iunudash/binding/payout/payout_binding.dart';
@@ -22,6 +23,7 @@ import 'package:iunudash/view/screen/auth/verify_code_screen.dart';
 import 'package:iunudash/view/screen/banners/banners_screen.dart';
 import 'package:iunudash/view/screen/categories/categories_screen.dart';
 import 'package:iunudash/view/screen/dashboards/dashboards_screen.dart';
+import 'package:iunudash/view/screen/home/home_screen.dart';
 import 'package:iunudash/view/screen/onboarding/onboarding_screen.dart';
 import 'package:iunudash/view/screen/order/orders_screen.dart';
 import 'package:iunudash/view/screen/payout/payout_screen.dart';
@@ -79,6 +81,11 @@ final AppPages = [
     name: AppRoutes.banners,
     page: () => const BannersScreen(),
     binding: BannersBinding(),
+  ),
+  GetPage(
+    name: AppRoutes.home,
+    page: () => const HomeScreen(),
+    binding: HomeBinding(),
   ),
 
 

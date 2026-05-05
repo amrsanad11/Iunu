@@ -7,6 +7,7 @@ class OrdersController extends GetxController {
   OrdersData ordersData = OrdersData(Get.find());
   StatusRequest statusRequest = StatusRequest.none;
   List orders = [];
+  dynamic ordertotals;
   List sellerOrders = [];
   dynamic orderDetails;
   dynamic orderStats;
@@ -23,7 +24,8 @@ class OrdersController extends GetxController {
     statusRequest = handlingData(response);
     if (statusRequest == StatusRequest.success) {
       if (response['status'] == 'success') {
-        orders = response['orders'] ?? [];
+        orders = response['data']['orders'] ?? [];
+        ordertotals = response['data']['total'] ?? response['data'];
       } else {
         statusRequest = StatusRequest.failure;
       }

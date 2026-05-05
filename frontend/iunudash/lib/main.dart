@@ -99,7 +99,7 @@ class MyApp extends StatelessWidget {
     String? token = myServices.sharedPreferences.getString('token');
 
     if (token != null && token.isNotEmpty) {
-      return AppRoutes.dashboards;
+      return AppRoutes.home;
     }
 
     return AppRoutes.login;

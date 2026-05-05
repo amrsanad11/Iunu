@@ -12,6 +12,7 @@ from core.upload import save_image
 
 router = APIRouter()
 
+
 @router.get("/list")
 async def list_banners(
     db: AsyncSession = Depends(get_db),
@@ -22,6 +23,7 @@ async def list_banners(
     banners = result.scalars().all()
     return {"banners": [{"id": banner.id, "name": banner.title} for banner in banners]}
 
+
 @router.post("/create")
 async def create_banner(
     name: str,
@@ -30,12 +32,13 @@ async def create_banner(
     current_user: Users = Depends(require_role("admin")),
     db: AsyncSession = Depends(get_db),
 ):
-    """Create new banner""" 
+    """Create new banner"""
     banner = Banners(name=name, image=image, link=link)
     db.add(banner)
     await db.commit()
     await db.refresh(banner)
     return {"id": banner.id, "name": banner.title}
+
 
 @router.delete("/delete/{banner_id}")
 async def delete_banner(
@@ -52,12 +55,13 @@ async def delete_banner(
     await db.commit()
     return {"detail": "Banner deleted successfully"}
 
+
 @router.put("/update/{banner_id}")
 async def update_banner(
     banner_id: str,
     name: str,
     image: UploadFile,
-    link: str,  
+    link: str,
     current_user: Users = Depends(require_role("admin")),
     db: AsyncSession = Depends(get_db),
 ):
@@ -66,18 +70,19 @@ async def update_banner(
     banner = result.scalar_one_or_none()
     if not banner:
         raise HTTPException(status_code=404, detail="Banner not found")
-    
+
     # Update image if provided
     image_url = None
     if image and image.filename:
         image_url = await save_image(image)
         banner.image_url = image_url
-    
+
     banner.title = name
     banner.link_url = link
     await db.commit()
     await db.refresh(banner)
     return {"id": banner.id, "name": banner.title}
+
 
 @router.get("/details/{banner_id}")
 async def get_banner(
@@ -89,7 +94,14 @@ async def get_banner(
     banner = result.scalar_one_or_none()
     if not banner:
         raise HTTPException(status_code=404, detail="Banner not found")
-    return {"id": banner.id, "name": banner.title, "link": banner.link_url, "image": banner.image_url, "is_active": banner.is_active}
+    return {
+        "id": banner.id,
+        "name": banner.title,
+        "link": banner.link_url,
+        "image": banner.image_url,
+        "is_active": banner.is_active,
+    }
+
 
 @router.post("/activate/{banner_id}")
 async def activate_banner(
@@ -106,6 +118,7 @@ async def activate_banner(
     await db.commit()
     return {"detail": "Banner activated successfully"}
 
+
 @router.post("/deactivate/{banner_id}")
 async def deactivate_banner(
     banner_id: str,
@@ -120,4 +133,3 @@ async def deactivate_banner(
     banner.is_active = False
     await db.commit()
     return {"detail": "Banner deactivated successfully"}
-

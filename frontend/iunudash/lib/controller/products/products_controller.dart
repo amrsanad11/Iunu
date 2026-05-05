@@ -22,7 +22,7 @@ class ProductsController extends GetxController {
     statusRequest = handlingData(response);
     if (statusRequest == StatusRequest.success) {
       if (response['status'] == 'success') {
-        products = response['products'] ?? [];
+        products = response['data']['products'] ?? [];
       } else {
         statusRequest = StatusRequest.failure;
       }

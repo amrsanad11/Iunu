@@ -21,7 +21,7 @@ class UsersController extends GetxController {
     statusRequest = handlingData(response);
     if (statusRequest == StatusRequest.success) {
       if (response['status'] == 'success') {
-        users = response['users'] ?? [];
+        users = response['data']['users'] ?? [];
       } else {
         statusRequest = StatusRequest.failure;
       }

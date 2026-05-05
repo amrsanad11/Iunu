@@ -69,7 +69,7 @@ class BannersScreen extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    banner['title'] ?? 'Banner',
+                                    banner['name'] ?? 'Banner',
                                     style: AppTextStyles.bodyLarge,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
