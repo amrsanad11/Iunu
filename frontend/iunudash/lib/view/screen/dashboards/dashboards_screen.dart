@@ -58,14 +58,14 @@ class _DashboardsScreenState extends State<DashboardsScreen> {
                         controller.getDeliveryDashboard();
                       },
                     ),
-                    _DashboardTab(
-                      title: 'Global',
-                      isSelected: _selectedDashboard == 3,
-                      onTap: () {
-                        setState(() => _selectedDashboard = 3);
-                        controller.getGlobalDashboard();
-                      },
-                    ),
+                    // _DashboardTab(
+                    //   title: 'Global',
+                    //   isSelected: _selectedDashboard == 3,
+                    //   onTap: () {
+                    //     setState(() => _selectedDashboard = 3);
+                    //     controller.getGlobalDashboard();
+                    //   },
+                    // ),
                     _DashboardTab(
                       title: 'Revenue',
                       isSelected: _selectedDashboard == 4,
@@ -84,14 +84,14 @@ class _DashboardsScreenState extends State<DashboardsScreen> {
                     children: [
                       _DashboardCard(
                         title: 'Total Users',
-                        value: '${controller.dashboard?['totalUsers'] ?? 0}',
+                        value: '${controller.dashboard?['users']['total'] ?? 0}',
                         icon: Icons.people,
                         color: Colors.blue,
                       ),
                       const SizedBox(height: 16),
                       _DashboardCard(
                         title: 'Total Orders',
-                        value: '${controller.dashboard?['totalOrders'] ?? 0}',
+                        value: '${controller.dashboard?['orders']['total'] ?? 0}',
                         icon: Icons.shopping_cart,
                         color: Colors.green,
                       ),
@@ -99,7 +99,7 @@ class _DashboardsScreenState extends State<DashboardsScreen> {
                       _DashboardCard(
                         title: 'Total Revenue',
                         value:
-                            '\$${controller.dashboard?['totalRevenue'] ?? 0}',
+                            '\$${controller.dashboard?['revenue']['total'] ?? 0}',
                         icon: Icons.money,
                         color: Colors.orange,
                       ),
@@ -107,7 +107,7 @@ class _DashboardsScreenState extends State<DashboardsScreen> {
                       _DashboardCard(
                         title: 'Active Products',
                         value:
-                            '${controller.dashboard?['activeProducts'] ?? 0}',
+                            '${controller.dashboard?['products']['active'] ?? 0}',
                         icon: Icons.shopping_bag,
                         color: Colors.purple,
                       ),

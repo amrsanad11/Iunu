@@ -27,7 +27,7 @@ class DashboardsController extends GetxController {
     statusRequest = handlingData(response);
     if (statusRequest == StatusRequest.success) {
       if (response['status'] == 'success') {
-        dashboard = response['dashboard'] ?? response;
+        dashboard = response['data'] ?? response;
       } else {
         statusRequest = StatusRequest.failure;
       }
@@ -41,7 +41,7 @@ class DashboardsController extends GetxController {
     statusRequest = handlingData(response);
     if (statusRequest == StatusRequest.success) {
       if (response['status'] == 'success') {
-        adminDashboard = response['dashboard'] ?? response;
+        adminDashboard = response['data'] ?? response;
       } else {
         statusRequest = StatusRequest.failure;
       }
@@ -55,7 +55,7 @@ class DashboardsController extends GetxController {
     statusRequest = handlingData(response);
     if (statusRequest == StatusRequest.success) {
       if (response['status'] == 'success') {
-        deliveryDashboard = response['dashboard'] ?? response;
+        deliveryDashboard = response['data'] ?? response;
       } else {
         statusRequest = StatusRequest.failure;
       }
@@ -69,7 +69,7 @@ class DashboardsController extends GetxController {
     statusRequest = handlingData(response);
     if (statusRequest == StatusRequest.success) {
       if (response['status'] == 'success') {
-        globalDashboard = response['dashboard'] ?? response;
+        globalDashboard = response['data'] ?? response;
       } else {
         statusRequest = StatusRequest.failure;
       }
@@ -83,7 +83,7 @@ class DashboardsController extends GetxController {
     statusRequest = handlingData(response);
     if (statusRequest == StatusRequest.success) {
       if (response['status'] == 'success') {
-        revenueDashboard = response['dashboard'] ?? response;
+        revenueDashboard = response['data'] ?? response;
       } else {
         statusRequest = StatusRequest.failure;
       }
@@ -97,7 +97,7 @@ class DashboardsController extends GetxController {
     statusRequest = handlingData(response);
     if (statusRequest == StatusRequest.success) {
       if (response['status'] == 'success') {
-        growthDashboard = response['dashboard'] ?? response;
+        growthDashboard = response['data'] ?? response;
       } else {
         statusRequest = StatusRequest.failure;
       }
@@ -111,7 +111,7 @@ class DashboardsController extends GetxController {
     statusRequest = handlingData(response);
     if (statusRequest == StatusRequest.success) {
       if (response['status'] == 'success') {
-        topStoresDashboard = response['dashboard'] ?? response;
+        topStoresDashboard = response['data'] ?? response;
       } else {
         statusRequest = StatusRequest.failure;
       }

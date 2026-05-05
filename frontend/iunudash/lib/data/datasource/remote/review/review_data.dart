@@ -8,24 +8,24 @@ class Reviews {
   Future<dynamic> getReviews() async {
     var response = await crud.getData(ApiLinks.reviews);
     return response.fold(
-      (l) => l,
-      (r) => throw Exception('Failed to load reviews: $r'),
+      (l) => throw Exception('Failed to load reviews: $l'),
+      (r) => r,
     );
   }
 
   Future<dynamic> approveReview(String id) async {
     var response = await crud.postData(ApiLinks.approveReview(id), {});
     return response.fold(
-      (l) => l,
-      (r) => throw Exception('Failed to approve review: $r'),
+      (l) => throw Exception('Failed to approve review: $l'),
+      (r) => r,
     );
   }
 
   Future<dynamic> deleteReview(String id) async {
     var response = await crud.deleteData(ApiLinks.deleteReview(id));
     return response.fold(
-      (l) => l,
-      (r) => throw Exception('Failed to delete review: $r'),
+      (l) => throw Exception('Failed to delete review: $l'),
+      (r) => r,
     );
   }
 
@@ -33,8 +33,8 @@ class Reviews {
   Future<dynamic> rejectReview(String id) async {
     var response = await crud.postData(ApiLinks.rejectReview(id), {});
     return response.fold(
-      (l) => l,
-      (r) => throw Exception('Failed to reject review: $r'),
+      (l) => throw Exception('Failed to reject review: $l'),
+      (r) => r,
     );
   }
 }
