@@ -482,7 +482,7 @@ async def confirm_order(
     """Confirm order"""
     result = await db.execute(
         select(Orders)
-        .filter(Orders.id == order_id, Orders.seller_id == current_user.id)
+        .filter(Orders.id == order_id)
     )
     order = result.scalar_one_or_none()
 

@@ -45,7 +45,11 @@ class BannersController extends GetxController {
 
   createBanners(Map<String, dynamic> bannerData) async {
     statusRequest = StatusRequest.loading;
-    var response = await bannersData.createBanners(bannerData);
+    var response = await bannersData.createBanners(
+      bannerData['name'],
+      bannerData['image'],
+      bannerData['link'],
+    );
     statusRequest = handlingData(response);
     if (statusRequest == StatusRequest.success) {
       if (response['status'] == 'success') {
@@ -60,7 +64,12 @@ class BannersController extends GetxController {
 
   updateBanners(String id, Map<String, dynamic> bannerData) async {
     statusRequest = StatusRequest.loading;
-    var response = await bannersData.updateBanners(id, bannerData);
+    var response = await bannersData.updateBanners(
+      id,
+      bannerData['name'],
+      bannerData['image'],
+      bannerData['link'],
+    );
     statusRequest = handlingData(response);
     if (statusRequest == StatusRequest.success) {
       if (response['status'] == 'success') {

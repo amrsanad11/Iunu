@@ -55,10 +55,26 @@ class AppRoutes {
   static const String privacyPolicy = '/privacy-policy';
 
   static const String banners = '/banners';
+  static const String createBanner = '/createbanner';
+  static const String editBanner = '/editbanner';
   static const String dashboards = '/dashboards';
 
   static const String payouts = '/payouts';
   static const String users = '/users';
+  static const String createUser = '/createuser';
+  static const String editUser = '/edituser';
+  
+  // static const String categories = '/categories';
+  static const String createCategory = '/createcategory';
+  static const String editCategory = '/editcategory';
+  
+  // static const String products = '/products';
+  static const String createProduct = '/createproduct';
+  static const String editProduct = '/editproduct';
+  
+  // static const String orders = '/orders';
+  static const String orderStatus = '/orderstatus';
+  
   static const String reviews = '/reviews';
 
 

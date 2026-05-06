@@ -1,5 +1,5 @@
 # apps/plaza_admin/user/users.py
-from fastapi import APIRouter, Depends, status, HTTPException
+from fastapi import APIRouter, Depends, Form, status, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 from models.postgresql.users import Users
@@ -8,22 +8,23 @@ from core.hashing import hash_password
 from databases_connection.postgres_db import get_db
 import uuid
 from typing import Optional
+from sqlalchemy import delete
 
 router = APIRouter()
 
 
-@router.get('/list')
+@router.get("/list")
 async def list_users(
     page: int = 1,
     limit: int = 20,
     current_user: Users = Depends(require_role("admin")),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """List all users"""
     query = select(Users)
     # if role:
     #     query = query.filter(Users.role == role)
-    
+
     # Calculate total count asynchronously
     count_query = select(func.count()).select_from(query.subquery())
     total_count = (await db.execute(count_query)).scalar() or 0
@@ -46,27 +47,28 @@ async def list_users(
                     "role": u.role,
                     "is_active": u.is_active,
                     "is_verified": u.is_verified,
-                    "created_at": u.created_at
-                } for u in users
+                    "created_at": u.created_at,
+                }
+                for u in users
             ],
             "total": len(users),
             "number_of_all": total_count,
             "page": page,
             "limit": limit,
-            "number_of_pages": (total_count + limit - 1) // limit
-        }
+            "number_of_pages": (total_count + limit - 1) // limit,
+        },
     }
 
 
-@router.post('/create')
+@router.post("/create")
 async def create_user(
-    full_name: str,
-    email: str,
-    phone: str,
-    password: str,
-    role: str,
+    full_name: str = Form(...),
+    email: str = Form(...),
+    phone: str = Form(...),
+    password: str = Form(...),
+    role: str = Form(...),
     current_user: Users = Depends(require_role("admin")),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Create new user"""
     # Check if email exists
@@ -82,7 +84,7 @@ async def create_user(
         password_hash=hash_password(password),
         role=role,
         is_active=True,
-        is_verified=True
+        is_verified=True,
     )
 
     db.add(user)
@@ -91,7 +93,7 @@ async def create_user(
     return {"status": "success", "message": "User created"}
 
 
-@router.put('/update/{user_id}')
+@router.put("/update/{user_id}")
 async def update_user(
     user_id: str,
     full_name: Optional[str] = None,
@@ -101,7 +103,7 @@ async def update_user(
     password: Optional[str] = None,
     is_active: Optional[bool] = None,
     current_user: Users = Depends(require_role("admin")),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Update user"""
     result = await db.execute(select(Users).filter(Users.id == user_id))
@@ -126,28 +128,50 @@ async def update_user(
     return {"status": "success", "message": "User updated"}
 
 
-@router.delete('/delete/{user_id}')
+@router.delete("/delete/{user_id}")
 async def delete_user(
     user_id: str,
     current_user: Users = Depends(require_role("admin")),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
-    """Delete user"""
-    result = await db.execute(select(Users).filter(Users.id == user_id))
-    user = result.scalar_one_or_none()
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
 
-    await db.delete(user)
-    await db.commit()
-    return {"status": "success", "message": "User deleted"}
+    try:
+        result = await db.execute(delete(Users).where(Users.id == user_id))
+
+        if result.rowcount == 0:
+            raise HTTPException(status_code=404, detail="User not found")
+
+        await db.commit()
+
+        return {"status": "success", "message": "User deleted"}
+
+    except Exception as e:
+        await db.rollback()
+        raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.post('/activate/{user_id}')
+# @router.delete('/delete/{user_id}')
+# async def delete_user(
+#     user_id: str,
+#     current_user: Users = Depends(require_role("admin")),
+#     db: AsyncSession = Depends(get_db)
+# ):
+#     """Delete user"""
+#     result = await db.execute(select(Users).filter(Users.id == user_id))
+#     user = result.scalar_one_or_none()
+#     if not user:
+#         raise HTTPException(status_code=404, detail="User not found")
+
+#     await db.delete(user)
+#     await db.commit()
+#     return {"status": "success", "message": "User deleted"}
+
+
+@router.post("/activate/{user_id}")
 async def activate_user(
     user_id: str,
     current_user: Users = Depends(require_role("admin")),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Activate user"""
     result = await db.execute(select(Users).filter(Users.id == user_id))
@@ -160,11 +184,11 @@ async def activate_user(
     return {"status": "success", "message": "User activated"}
 
 
-@router.post('/deactivate/{user_id}')
+@router.post("/deactivate/{user_id}")
 async def deactivate_user(
     user_id: str,
     current_user: Users = Depends(require_role("admin")),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Deactivate user"""
     result = await db.execute(select(Users).filter(Users.id == user_id))
@@ -177,11 +201,11 @@ async def deactivate_user(
     return {"status": "success", "message": "User deactivated"}
 
 
-@router.post('/verify/{user_id}')
+@router.post("/verify/{user_id}")
 async def verify_user(
     user_id: str,
     current_user: Users = Depends(require_role("admin")),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Verify user"""
     result = await db.execute(select(Users).filter(Users.id == user_id))

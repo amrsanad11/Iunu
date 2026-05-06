@@ -1,3 +1,5 @@
+import 'dart:ffi';
+
 import 'package:get/get.dart';
 import 'package:iunudash/core/class/StatusRequest.dart';
 import 'package:iunudash/core/functions/handlingdata.dart';
@@ -21,6 +23,43 @@ class OrdersController extends GetxController {
   getOrders() async {
     statusRequest = StatusRequest.loading;
     var response = await ordersData.getOrders();
+    statusRequest = handlingData(response);
+    if (statusRequest == StatusRequest.success) {
+      if (response['status'] == 'success') {
+        orders = response['data']['orders'] ?? [];
+        ordertotals = response['data']['total'] ?? response['data'];
+      } else {
+        statusRequest = StatusRequest.failure;
+      }
+    }
+    update();
+  }
+
+  getOrdersWithParameters(
+    String? status_filter,
+    String? payment_status,
+    String? payment_method,
+    String? search,
+    String? date_from,
+    String? date_to,
+    String? sort_by,
+    String? sort_order,
+    Int? page,
+    Int? limit,
+  ) async {
+    statusRequest = StatusRequest.loading;
+    var response = await ordersData.getOrdersWithParamaters(
+      status_filter,
+      payment_status,
+      payment_method,
+      search,
+      date_from,
+      date_to,
+      sort_by,
+      sort_order,
+      page,
+      limit,
+    );
     statusRequest = handlingData(response);
     if (statusRequest == StatusRequest.success) {
       if (response['status'] == 'success') {

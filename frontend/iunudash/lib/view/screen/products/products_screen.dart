@@ -5,6 +5,8 @@ import 'package:iunudash/core/class/StatusRequest.dart';
 import 'package:iunudash/core/class/handlingdataview.dart';
 import 'package:iunudash/core/theme/app_colors.dart';
 import 'package:iunudash/core/theme/app_text_styles.dart';
+import 'package:iunudash/view/screen/products/create_product_screen.dart';
+import 'package:iunudash/view/screen/products/edit_product_screen.dart';
 
 class ProductsScreen extends StatelessWidget {
   const ProductsScreen({Key? key}) : super(key: key);
@@ -19,7 +21,7 @@ class ProductsScreen extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.add),
             onPressed: () {
-              // Navigate to create product screen
+              Get.to(() => const CreateProductScreen());
             },
           ),
           IconButton(
@@ -62,7 +64,7 @@ class ProductsScreen extends StatelessWidget {
                           ),
                           title: Text(
                             product['name'] ?? 'Product',
-                            style: AppTextStyles.bodyLarge,
+                            style: TextStyle(color: AppColors.background),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -75,7 +77,7 @@ class ProductsScreen extends StatelessWidget {
                               PopupMenuItem(
                                 child: const Text('Edit'),
                                 onTap: () {
-                                  
+                                  Get.to(() => EditProductScreen(product: product));
                                 },
                               ),
                               PopupMenuItem(

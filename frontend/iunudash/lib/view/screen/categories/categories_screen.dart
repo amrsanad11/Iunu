@@ -5,6 +5,8 @@ import 'package:iunudash/core/class/StatusRequest.dart';
 import 'package:iunudash/core/class/handlingdataview.dart';
 import 'package:iunudash/core/theme/app_colors.dart';
 import 'package:iunudash/core/theme/app_text_styles.dart';
+import 'package:iunudash/view/screen/categories/create_category_screen.dart';
+import 'package:iunudash/view/screen/categories/edit_category_screen.dart';
 
 class CategoriesScreen extends StatelessWidget {
   const CategoriesScreen({Key? key}) : super(key: key);
@@ -19,7 +21,7 @@ class CategoriesScreen extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.add),
             onPressed: () {
-              // Navigate to create category screen
+              Get.to(() => const CreateCategoryScreen());
             },
           ),
           IconButton(
@@ -106,7 +108,7 @@ class CategoriesScreen extends StatelessWidget {
               title: const Text('Edit'),
               onTap: () {
                 Get.back();
-                // Navigate to edit screen
+                Get.to(() => EditCategoryScreen(category: category));
               },
             ),
             ListTile(

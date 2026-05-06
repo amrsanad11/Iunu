@@ -223,11 +223,11 @@ app.include_router(
     prefix="/api/v1/admin/banners",
     tags=["Admin - Banners"],
 )
-app.include_router(
-    admin_orders,
-    prefix="/api/v1/admin/orders",
-    tags=["Admin - Orders"],
-)
+# app.include_router(
+#     admin_orders,
+#     prefix="/api/v1/admin/orders",
+#     tags=["Admin - Orders"],
+# )
 app.include_router(
     admin_reviews,
     prefix="/api/v1/admin/reviews",

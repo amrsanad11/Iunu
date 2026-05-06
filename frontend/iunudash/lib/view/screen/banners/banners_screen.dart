@@ -5,6 +5,8 @@ import 'package:iunudash/core/class/StatusRequest.dart';
 import 'package:iunudash/core/class/handlingdataview.dart';
 import 'package:iunudash/core/theme/app_colors.dart';
 import 'package:iunudash/core/theme/app_text_styles.dart';
+import 'package:iunudash/view/screen/banners/create_banner_screen.dart';
+import 'package:iunudash/view/screen/banners/edit_banner_screen.dart';
 
 class BannersScreen extends StatelessWidget {
   const BannersScreen({Key? key}) : super(key: key);
@@ -19,7 +21,7 @@ class BannersScreen extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.add),
             onPressed: () {
-              // Navigate to create banner screen
+              Get.to(() => const CreateBannerScreen());
             },
           ),
           IconButton(
@@ -102,7 +104,9 @@ class BannersScreen extends StatelessWidget {
                                         itemBuilder: (context) => [
                                           PopupMenuItem(
                                             child: const Text('Edit'),
-                                            onTap: () {},
+                                            onTap: () {
+                                              Get.to(() => EditBannerScreen(banner: banner));
+                                            },
                                           ),
                                           PopupMenuItem(
                                             child: const Text('Delete'),

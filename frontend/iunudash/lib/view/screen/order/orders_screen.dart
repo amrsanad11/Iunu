@@ -5,6 +5,7 @@ import 'package:iunudash/core/class/StatusRequest.dart';
 import 'package:iunudash/core/class/handlingdataview.dart';
 import 'package:iunudash/core/theme/app_colors.dart';
 import 'package:iunudash/core/theme/app_text_styles.dart';
+import 'package:iunudash/view/screen/order/order_status_screen.dart';
 
 class OrdersScreen extends StatelessWidget {
   const OrdersScreen({Key? key}) : super(key: key);
@@ -70,9 +71,9 @@ class OrdersScreen extends StatelessWidget {
                             itemBuilder: (context) => [
                               PopupMenuItem(
                                 child: const Text('View Details'),
-                                onTap: () =>
-                                    controller.getOrderDetails(order['id']),
-
+                                onTap: () {
+                                  Get.to(() => OrderStatusScreen(order: order));
+                                },
                               ),
                               PopupMenuItem(
                                 child: const Text('Confirm'),
@@ -92,8 +93,7 @@ class OrdersScreen extends StatelessWidget {
                             ],
                           ),
                           onTap: () {
-                            controller.getOrderDetails(order['id']);
-                            
+                            Get.to(() => OrderStatusScreen(order: order));
                           },
                         ),
                       );

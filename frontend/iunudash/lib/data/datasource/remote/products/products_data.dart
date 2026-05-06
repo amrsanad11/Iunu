@@ -1,7 +1,12 @@
+import 'dart:convert';
+import 'dart:ffi';
+import 'dart:io';
+import 'package:http/http.dart';
+import 'package:http/http.dart' as http;
+import 'package:image_picker/image_picker.dart';
 import 'package:iunudash/routes/apilinks.dart';
 import 'package:iunudash/core/class/crud.dart';
 
- 
 class ProductsData {
   Crud crud;
   ProductsData(this.crud);
@@ -14,6 +19,37 @@ class ProductsData {
     );
   }
 
+  Future<dynamic> getProductsWithParameters(
+    String? status_filter,
+    String? category_id,
+    String? brand,
+    int? page,
+    int? limit,
+  ) async {
+    var response = await crud.getDataparam(
+      ApiLinks.products,
+      params: {
+        'status_filter': status_filter,
+        'category_id': category_id,
+        'page': page,
+        'limit': limit,
+        "brand": brand,
+      },
+    );
+    return response.fold(
+      (l) => throw Exception('Failed to load products: $l'),
+      (r) => r,
+    );
+  }
+
+  Future<dynamic> getProductsBulk() async {
+    var response = await crud.getData(ApiLinks.productbulk);
+    return response.fold(
+      (l) => throw Exception('Failed to load product bulk: $l'),
+      (r) => r,
+    );
+  }
+
   Future<dynamic> getProductDetails(String id) async {
     var response = await crud.getData(ApiLinks.productDetails(id));
     return response.fold(
@@ -22,16 +58,79 @@ class ProductsData {
     );
   }
 
-  Future<dynamic> createProduct(Map<String, dynamic> productData) async {
-    var response = await crud.postData(ApiLinks.productcreate,  productData);
-    return response.fold(
-      (l) => throw Exception('Failed to create product: $l'),
-      (r) => r,
-    );
-  }
+Future<dynamic> createProduct(
+  String? name,
+  String? description,
+  double? price,
+  int? quantity,
+  String? categoryId,
+  String? brand,
+  String? shortDescription,
+  double? compareAtPrice,
+  String? tags,
+  List<XFile?> images,
+  String? barcode,
+  String? sku,
+) async {
+  // convert XFile → File
+  List<File> imageFiles =
+      images.whereType<XFile>().map((e) => File(e.path)).toList();
 
-  Future<dynamic> updateProduct(String id, Map<String, dynamic> productData) async {
-    var response = await crud.putData(ApiLinks.productupdate(id), productData);
+  var response = await crud.postMultipart(
+    ApiLinks.productcreate,
+    {
+      "name": name ?? '',
+      "description": description ?? '',
+      "price": price.toString(),
+      "quantity": quantity.toString(),
+      "category_id": categoryId ?? '',
+      "brand": brand ?? '',
+      "short_description": shortDescription ?? '',
+      "compare_at_price": compareAtPrice?.toString() ?? '',
+      "tags": tags ?? '',
+      "barcode": barcode ?? '',
+      "sku": sku ?? '',
+      "is_featured": "false",
+    },
+    {
+      "images": imageFiles.first, // 👈 صح 100%
+    },
+  );
+
+  return response.fold(
+    (l) => throw Exception('Failed to create product: $l'),
+    (r) => r,
+  );
+}
+
+  Future<dynamic> updateProduct(
+    String id,
+    String? name,
+    String? description,
+    double? price,
+    int? quantity,
+    String? categoryId,
+    String? brand,
+    String? shortDescription,
+    double? compareAtPrice,
+    String? tags,
+    List<XFile?> images,
+    String? barcode,
+    String? sku,
+  ) async {
+    var response = await crud.putData(ApiLinks.productupdate(id), {
+      "name": name ?? '',
+      "description": description ?? '',
+      "price": price.toString(),
+      "quantity": quantity.toString(),
+      "category_id": categoryId ?? '',
+      "brand": brand ?? '',
+      "short_description": shortDescription ?? '',
+      "compare_at_price": compareAtPrice?.toString() ?? '',
+      "tags": tags ?? '',
+      "barcode": barcode ?? '',
+      "sku": sku ?? '',
+    });
     return response.fold(
       (l) => throw Exception('Failed to update product: $l'),
       (r) => r,
@@ -100,7 +199,7 @@ class ProductsData {
       (l) => throw Exception('Failed to activate product: $l'),
       (r) => r,
     );
-}
+  }
 
   Future<dynamic> productDeactivate(String id) async {
     var response = await crud.postData(ApiLinks.productDeactivate(id), {});

@@ -44,9 +44,9 @@ class ShipOrderRequest(BaseModel):
 
 class CancelOrderRequest(BaseModel):
     """Schema for cancelling an order"""
-    reason: str = Field(..., min_length=10, max_length=500,
+    reason: Optional[str] = Field(None, min_length=10, max_length=500,
                         description="Cancellation reason")
-    refund: bool = Field(False, description="Whether to refund the order")
+    refund: Optional[bool] = Field(False, description="Whether to refund the order")
 
 
 # ============= Response Schemas =============

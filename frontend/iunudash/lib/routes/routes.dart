@@ -31,6 +31,15 @@ import 'package:iunudash/view/screen/products/products_screen.dart';
 import 'package:iunudash/view/screen/profile/profile_screen.dart';
 import 'package:iunudash/view/screen/review/reviews_screen.dart';
 import 'package:iunudash/view/screen/users/users_screen.dart';
+import 'package:iunudash/view/screen/users/create_user_screen.dart';
+import 'package:iunudash/view/screen/users/edit_user_screen.dart';
+import 'package:iunudash/view/screen/banners/create_banner_screen.dart';
+import 'package:iunudash/view/screen/banners/edit_banner_screen.dart';
+import 'package:iunudash/view/screen/categories/create_category_screen.dart';
+import 'package:iunudash/view/screen/categories/edit_category_screen.dart';
+import 'package:iunudash/view/screen/products/create_product_screen.dart';
+import 'package:iunudash/view/screen/products/edit_product_screen.dart';
+import 'package:iunudash/view/screen/order/order_status_screen.dart';
  
 final AppPages = [
   
@@ -157,6 +166,51 @@ final AppPages = [
     name: AppRoutes.users,
     page: () => const UsersScreen(),
     binding: UsersBinding(),
+  ),
+  GetPage(
+    name: AppRoutes.createUser,
+    page: () => const CreateUserScreen(),
+    binding: UsersBinding(),
+  ),
+  GetPage(
+    name: AppRoutes.editUser,
+    page: () => const EditUserScreen(user: {}),
+    binding: UsersBinding(),
+  ),
+  GetPage(
+    name: AppRoutes.createBanner,
+    page: () => const CreateBannerScreen(),
+    binding: BannersBinding(),
+  ),
+  GetPage(
+    name: AppRoutes.editBanner,
+    page: () => const EditBannerScreen(banner: {}),
+    binding: BannersBinding(),
+  ),
+  GetPage(
+    name: AppRoutes.createCategory,
+    page: () => const CreateCategoryScreen(),
+    binding: CategoriesBinding(),
+  ),
+  GetPage(
+    name: AppRoutes.editCategory,
+    page: () => const EditCategoryScreen(category: {}),
+    binding: CategoriesBinding(),
+  ),
+  GetPage(
+    name: AppRoutes.createProduct,
+    page: () => const CreateProductScreen(),
+    binding: ProductsBinding(),
+  ),
+  GetPage(
+    name: AppRoutes.editProduct,
+    page: () => const EditProductScreen(product: {}),
+    binding: ProductsBinding(),
+  ),
+  GetPage(
+    name: AppRoutes.orderStatus,
+    page: () => const OrderStatusScreen(order: {}),
+    binding: OrdersBinding(),
   ),
   
 ];

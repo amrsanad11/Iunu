@@ -9,7 +9,7 @@ class ProductsController extends GetxController {
   List products = [];
   dynamic productDetails;
   dynamic productStats;
-  
+
   @override
   void onInit() {
     getProducts();
@@ -19,6 +19,32 @@ class ProductsController extends GetxController {
   getProducts() async {
     statusRequest = StatusRequest.loading;
     var response = await productsData.getProducts();
+    statusRequest = handlingData(response);
+    if (statusRequest == StatusRequest.success) {
+      if (response['status'] == 'success') {
+        products = response['data']['products'] ?? [];
+      } else {
+        statusRequest = StatusRequest.failure;
+      }
+    }
+    update();
+  }
+
+  getProductsWithParameters(
+    String? status_filter,
+    String? category_id,
+    String? brand,
+    int? page,
+    int? limit,
+  ) async {
+    statusRequest = StatusRequest.loading;
+    var response = await productsData.getProductsWithParameters(
+      status_filter,
+      category_id,
+      brand,
+      page,
+      limit,
+    );
     statusRequest = handlingData(response);
     if (statusRequest == StatusRequest.success) {
       if (response['status'] == 'success') {
@@ -46,7 +72,20 @@ class ProductsController extends GetxController {
 
   createProduct(Map<String, dynamic> productData) async {
     statusRequest = StatusRequest.loading;
-    var response = await productsData.createProduct(productData);
+    var response = await productsData.createProduct(
+      productData['name'],
+      productData['description'],
+      productData['price'],
+      productData['quantity'],
+      productData['category_id'],
+      productData['brand'],
+      productData['short_description'],
+      productData['compare_at_price'],
+      productData['tags'],
+      productData['images'],
+      productData['barcode'],
+      productData['sku'],
+    );
     statusRequest = handlingData(response);
     if (statusRequest == StatusRequest.success) {
       if (response['status'] == 'success') {
@@ -62,7 +101,21 @@ class ProductsController extends GetxController {
 
   updateProduct(String id, Map<String, dynamic> productData) async {
     statusRequest = StatusRequest.loading;
-    var response = await productsData.updateProduct(id, productData);
+    var response = await productsData.updateProduct(
+      id,
+      productData['name'],
+      productData['description'],
+      productData['price'],
+      productData['quantity'],
+      productData['category_id'],
+      productData['brand'],
+      productData['short_description'],
+      productData['compare_at_price'],
+      productData['tags'],
+      productData['images'],
+      productData['barcode'],
+      productData['sku'],
+    );
     statusRequest = handlingData(response);
     if (statusRequest == StatusRequest.success) {
       if (response['status'] == 'success') {
@@ -207,4 +260,3 @@ class ProductsController extends GetxController {
     update();
   }
 }
-

@@ -31,7 +31,13 @@ class UsersController extends GetxController {
 
   createUser(Map<String, dynamic> userData) async {
     statusRequest = StatusRequest.loading;
-    var response = await usersData.createUser(userData);
+    var response = await usersData.createUser(
+      userData['full_name'],
+      userData['email'],
+      userData['phone'],
+      userData['password'],
+      userData['role'],
+    );
     statusRequest = handlingData(response);
     if (statusRequest == StatusRequest.success) {
       if (response['status'] == 'success') {
@@ -46,7 +52,14 @@ class UsersController extends GetxController {
 
   updateUser(String id, Map<String, dynamic> userData) async {
     statusRequest = StatusRequest.loading;
-    var response = await usersData.updateUser(id, userData);
+    var response = await usersData.updateUser(
+      id,
+      userData['full_name'],
+      userData['email'],
+      userData['phone'],
+      userData['password'],
+      userData['role'],
+    );
     statusRequest = handlingData(response);
     if (statusRequest == StatusRequest.success) {
       if (response['status'] == 'success') {

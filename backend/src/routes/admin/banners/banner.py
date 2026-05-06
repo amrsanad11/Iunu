@@ -37,7 +37,12 @@ async def create_banner(
     db.add(banner)
     await db.commit()
     await db.refresh(banner)
-    return {"id": banner.id, "name": banner.title}
+    return {
+        "status": "success",
+        "message": "Banner created",
+        "id": banner.id,
+        "name": banner.title,
+    }
 
 
 @router.delete("/delete/{banner_id}")

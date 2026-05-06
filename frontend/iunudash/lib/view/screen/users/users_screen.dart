@@ -3,8 +3,11 @@ import 'package:get/get.dart';
 import 'package:iunudash/controller/users/users_controller.dart';
 import 'package:iunudash/core/class/StatusRequest.dart';
 import 'package:iunudash/core/class/handlingdataview.dart';
+import 'package:iunudash/core/constant/routes.dart';
 import 'package:iunudash/core/theme/app_colors.dart';
 import 'package:iunudash/core/theme/app_text_styles.dart';
+import 'package:iunudash/view/screen/users/create_user_screen.dart';
+import 'package:iunudash/view/screen/users/edit_user_screen.dart';
 
 class UsersScreen extends StatelessWidget {
   const UsersScreen({Key? key}) : super(key: key);
@@ -19,7 +22,7 @@ class UsersScreen extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.add),
             onPressed: () {
-              // Navigate to create user screen
+              Get.to(() => const CreateUserScreen());
             },
           ),
           IconButton(
@@ -69,7 +72,9 @@ class UsersScreen extends StatelessWidget {
                             itemBuilder: (context) => [
                               PopupMenuItem(
                                 child: const Text('Edit'),
-                                onTap: () {},
+                                onTap: () {
+                                  Get.to(() => EditUserScreen(user: user));
+                                },
                               ),
                               PopupMenuItem(
                                 child: const Text('Delete'),

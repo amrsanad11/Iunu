@@ -211,6 +211,47 @@ class Crud {
     });
   }
 
+  // -------------------New POST MULTIPART -------------------
+  Future<Either<StatusRequest, Map<String, dynamic>>> postMultiparts(
+  String url,
+  Map<String, String> fields,
+  Map<String, List<File>> files, // 👈 هنا التعديل
+) async {
+  return _retryIfUnauthorized(() async {
+    try {
+      if (!await checkInternet()) {
+        return Left(StatusRequest.offlinefailure);
+      }
+
+      var request = http.MultipartRequest("POST", Uri.parse(url));
+      request.headers.addAll(_headers);
+      request.fields.addAll(fields);
+
+      for (var entry in files.entries) {
+        for (var file in entry.value) {
+          if (await file.exists()) {
+            request.files.add(
+              await http.MultipartFile.fromPath(
+                entry.key, // images
+                file.path,
+              ),
+            );
+          }
+        }
+      }
+
+      final streamed = await request.send();
+      final response = await http.Response.fromStream(streamed);
+
+      final result = _handleResponse(response);
+      return result.map((map) => Map<String, dynamic>.from(map));
+    } catch (e) {
+      print("Multipart error: $e");
+      return Left(StatusRequest.failure);
+    }
+  });
+}
+
   // ------------------- MULTIPART -------------------
   Future<Either<StatusRequest, Map<String, dynamic>>> postMultipart(
     String url,

@@ -45,7 +45,11 @@ class CategoriesController extends GetxController {
 
   createCategory(Map<String, dynamic> categoryData) async {
     statusRequest = StatusRequest.loading;
-    var response = await categoriesData.createCategory(categoryData);
+    var response = await categoriesData.createCategory(
+      categoryData['images'],
+      categoryData['name'],
+      categoryData['description'],
+    );
     statusRequest = handlingData(response);
     if (statusRequest == StatusRequest.success) {
       if (response['status'] == 'success') {
@@ -60,7 +64,12 @@ class CategoriesController extends GetxController {
 
   updateCategory(String id, Map<String, dynamic> categoryData) async {
     statusRequest = StatusRequest.loading;
-    var response = await categoriesData.updateCategory(id, categoryData);
+    var response = await categoriesData.updateCategory(
+      id,
+      categoryData['name'],
+      categoryData['description'],
+      categoryData['images'],
+    );
     statusRequest = handlingData(response);
     if (statusRequest == StatusRequest.success) {
       if (response['status'] == 'success') {
