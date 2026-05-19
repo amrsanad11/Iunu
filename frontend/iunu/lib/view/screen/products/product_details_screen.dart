@@ -192,7 +192,7 @@ class ProductDetailsScreen extends StatelessWidget {
                   ? AppColors.surface
                   : AppColors.surfaceLight,
               child: Image.network(
-                '${AppLink.baseUrl}/upload$image',
+                '${AppLink.baseUrl}$image',
                 fit: BoxFit.cover,
               ),
             );

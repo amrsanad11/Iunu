@@ -86,7 +86,7 @@ class WishlistScreen extends StatelessWidget {
 
     List<String> images = parseProductImages(item['product_image']);
     String? imageUrl = images.isNotEmpty ? images.first : null;
-    String? image = imageUrl != null ? '${AppLink.baseUrl}/upload$imageUrl' : null;
+    String? image = imageUrl != null ? '${AppLink.baseUrl}$imageUrl' : null;
     String productId = item['product_id'] ?? item['id'] ?? '';
 
     return GestureDetector(

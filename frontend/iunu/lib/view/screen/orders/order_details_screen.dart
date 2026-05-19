@@ -153,7 +153,7 @@ class OrderDetailsScreen extends StatelessWidget {
 
   Widget _buildOrderItem(BuildContext context, Map<String, dynamic> item) {
     String? imageUrl = item['product_image'];
-    String fullImageUrl = imageUrl != null ? '${AppLink.baseUrl}/upload$imageUrl' : '';
+    String fullImageUrl = imageUrl != null ? '${AppLink.baseUrl}$imageUrl' : '';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),

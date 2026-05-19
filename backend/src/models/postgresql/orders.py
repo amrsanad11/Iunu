@@ -37,8 +37,7 @@ class Orders(Base):
         server_default=text("'pending'")
     )
     payment_method: Mapped[str] = mapped_column(
-        Enum('paymob', 'cod', 'stripe', 'tabby', 'tamara', 'hyperpay',
-             'paytabs', 'fawry', 'wallet', name='payment_method'),
+        Enum('paymob', 'instapay', 'stripe', 'cash_on_delivery', 'wallet', name='payment_method'),
         nullable=False
     )
     items: Mapped[JSONB] = mapped_column(JSONB, nullable=False)

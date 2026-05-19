@@ -6,7 +6,8 @@ from .paymob import PaymobGateway
 from .tabby import TabbyGateway
 from .tamara import TamaraGateway
 from .wallet import WalletGateway
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session 
+from sqlalchemy.ext.asyncio import AsyncSession
 import os
 
 
@@ -14,7 +15,7 @@ class PaymentFactory:
     """Factory to create payment gateway instances"""
 
     @staticmethod
-    def create_gateway(gateway_name: str, db: Session = None) -> PaymentGateway:
+    def create_gateway(gateway_name: str, db: AsyncSession ) -> PaymentGateway:
         """Create payment gateway instance based on name"""
 
         gateways = {

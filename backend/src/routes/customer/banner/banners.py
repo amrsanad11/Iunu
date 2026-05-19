@@ -129,12 +129,18 @@ async def update_banner(
     if not existing_banner:
         raise HTTPException(status_code=404, detail="Banner not found")
 
-    existing_banner.title = banner.title
-    existing_banner.description = banner.description
-    existing_banner.image_url = banner.image_url
-    existing_banner.link_url = banner.link_url
-    existing_banner.type = banner.type
-    existing_banner.is_active = banner.is_active
+    if banner.title is not None:
+        existing_banner.title = banner.title
+    if banner.description is not None:
+        existing_banner.description = banner.description
+    if banner.image_url is not None:
+        existing_banner.image_url = banner.image_url
+    if banner.link_url is not None:
+        existing_banner.link_url = banner.link_url
+    if banner.type is not None:
+        existing_banner.type = banner.type
+    if banner.is_active is not None:
+        existing_banner.is_active = banner.is_active
     await db.commit()
     return {
         "status": "success",

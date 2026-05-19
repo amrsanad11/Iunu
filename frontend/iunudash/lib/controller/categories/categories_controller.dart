@@ -43,6 +43,41 @@ class CategoriesController extends GetxController {
     update();
   }
 
+
+// Future<dynamic> createCategory(
+//   List<XFile> images,
+//   String name,
+//   String description,
+// ) async {
+
+//   var request = http.MultipartRequest(
+//     'POST',
+//     Uri.parse(ApiLinks.createCategory),
+//   );
+
+//   request.fields['name'] = name;
+//   request.fields['description'] = description;
+
+//   for (var image in images) {
+//     request.files.add(
+//       await http.MultipartFile.fromPath(
+//         'images',
+//         image.path,
+//       ),
+//     );
+//   }
+
+//   var response = await request.send();
+
+//   if (response.statusCode == 200 || response.statusCode == 201) {
+//     return await response.stream.bytesToString();
+//   } else {
+//     throw Exception(
+//       'Failed to create category: ${response.statusCode}',
+//     );
+//   }
+// }
+
   createCategory(Map<String, dynamic> categoryData) async {
     statusRequest = StatusRequest.loading;
     var response = await categoriesData.createCategory(

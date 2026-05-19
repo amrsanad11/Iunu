@@ -277,11 +277,11 @@ class CheckoutScreen extends StatelessWidget {
 
   Widget _buildPaymentMethods(BuildContext context, CheckoutController controller) {
     final methods = [
-      {'id': 'card', 'name': 'Credit/Debit Card', 'icon': Icons.credit_card},
+      {'id': 'instapay', 'name': 'InstaPay', 'icon': Icons.credit_card},
       {'id': 'wallet', 'name': 'Wallet', 'icon': Icons.account_balance_wallet},
       {
         'id': 'cash_on_delivery',
-        'name': 'Cash on Delivery',
+        'name': 'Cash on Delivery / With Deposit',
         'icon': Icons.money,
       },
     ];

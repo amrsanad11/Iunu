@@ -25,15 +25,24 @@ async def list_categories(
     result = await db.execute(select(Categories))
     categories = result.scalars().all()
     return {
+        "status": "success",
         "categories": [
             {
                 "id": category.id,
                 "name": category.name,
                 "description": category.description,
+                "image_url": category.image_url,
+                "slug": category.slug,
+                "created_at": category.created_at,
+                "updated_at": category.updated_at,
+                "parent_id": category.parent_id,
+                "is_active": category.is_active,
+                "icon": category.icon,
             }
             for category in categories
-        ]
+        ],
     }
+
 
 @router.post("/create")
 async def create_category(
@@ -62,9 +71,13 @@ async def create_category(
     await db.commit()
     await db.refresh(category)
     return {
+        "status": "success",
+        "message": "Category created successfully",
         "id": category.id,
         "name": category.name,
         "description": category.description,
+        "image_url": category.image_url,
+        "slug": category.slug,
     }
 
 
@@ -90,8 +103,10 @@ async def update_category(
     result = await db.execute(select(Categories).where(Categories.id == category_id))
     category = result.scalar_one_or_none()
     if not category:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Category not found")
-    
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Category not found"
+        )
+
     category.name = name
     category.description = description
     category.image_url = json.dumps(image_paths, ensure_ascii=False)
@@ -101,11 +116,15 @@ async def update_category(
     await db.commit()
     await db.refresh(category)
     return {
+        "status": "success",
+        "message": "Category updated successfully",
         "id": category.id,
         "name": category.name,
         "description": category.description,
+        "image_url": category.image_url,
+        "slug": category.slug,
     }
-    
+
 
 @router.delete("/delete/{category_id}")
 async def delete_category(
@@ -117,26 +136,36 @@ async def delete_category(
     result = await db.execute(select(Categories).where(Categories.id == category_id))
     category = result.scalar_one_or_none()
     if not category:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Category not found")
-    
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Category not found"
+        )
+
     await db.delete(category)
     await db.commit()
-    return {"detail": "Category deleted successfully"}
+    return {
+        "status": "success",
+        "message": "Category deleted successfully"
+    }
 
 
 @router.get("/details/{category_id}")
 async def get_category(
     category_id: int,
     db: AsyncSession = Depends(get_db),
-):  
+):
     """Get category by ID"""
     result = await db.execute(select(Categories).where(Categories.id == category_id))
     category = result.scalar_one_or_none()
     if not category:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Category not found")
-    
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Category not found"
+        )
+
     return {
+        "status": "success",
         "id": category.id,
         "name": category.name,
         "description": category.description,
+        "image_url": category.image_url,
+        "slug": category.slug,
     }

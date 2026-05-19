@@ -16,7 +16,7 @@ class ProductsController extends GetxController {
   Map<String, dynamic>? category;
   double? minPrice;
   double? maxPrice;
-
+ 
   int currentPage = 1;
   int totalPages = 1;
   bool hasMore = true;

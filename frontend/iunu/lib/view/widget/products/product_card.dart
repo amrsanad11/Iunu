@@ -64,7 +64,7 @@ class ProductCard extends StatelessWidget {
         ? images.first.replaceAll(RegExp(r'[\[\]"]'), '')
         : null;
     String? image = imageUrl != null
-        ? '${AppLink.baseUrl}/upload$imageUrl'
+        ? '${AppLink.baseUrl}$imageUrl'
         : null;
     // print("image $image");
     // print("imageUrl $imageUrl");

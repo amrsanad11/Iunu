@@ -117,6 +117,8 @@ async def create_order(
     order_items = []
 
     for item in cart_items:
+        if not isinstance(item, dict):
+            continue
         result = await db.execute(
             select(Products).filter(Products.id == item["product_id"])
         )
@@ -148,7 +150,7 @@ async def create_order(
 
     # Calculate final amounts
     discount_amount = 0  # TODO: Apply coupon
-    tax_amount = subtotal * 0.15  # 15% tax
+    tax_amount = subtotal * 0.0 # 15% tax
     shipping_cost = 50.0  # Fixed shipping
     total_amount = subtotal - discount_amount + tax_amount + shipping_cost
 
@@ -187,6 +189,13 @@ async def create_order(
 
     # TODO: Send order confirmation notification
 
+    parsed_items = safe_parse_items(order.items)
+    items_response = [
+        OrderItemResponse(**item)
+        for item in parsed_items
+    ]
+    shipping_address = safe_parse_json(order.shipping_address) or {}  # type: ignore
+
     return OrderSuccess(
         message="Order created successfully",
         data=OrderResponse(
@@ -198,24 +207,13 @@ async def create_order(
             status=order.status,
             payment_method=order.payment_method,
             payment_status=order.payment_status,  # type: ignore
-            items=[
-                OrderItemResponse(**item)
-                for item in (
-                    order.items
-                    if not isinstance(order.items, str)
-                    else json.loads(order.items)
-                )
-            ],
+            items=items_response,
             subtotal=order.subtotal,
             discount_amount=order.discount_amount,  # type: ignore
             tax_amount=order.tax_amount,  # type: ignore
             shipping_cost=order.shipping_cost,  # type: ignore
             total_amount=order.total_amount,
-            shipping_address=(
-                order.shipping_address
-                if not isinstance(order.shipping_address, str)
-                else json.loads(order.shipping_address)
-            ),
+            shipping_address=shipping_address,  # type: ignore
             coupon_code=order.coupon_code,
             coupon_discount=order.discount_amount,  # type: ignore
             customer_notes=order.customer_notes,
@@ -270,13 +268,13 @@ async def list_orders(
     orders_response = []
 
     for order in orders:
-        parsed_items = parse_items(order.items)
+        parsed_items = safe_parse_items(order.items)
 
         items_response = [
-            OrderItemResponse(**item) for item in parsed_items if isinstance(item, dict)
+            OrderItemResponse(**item) for item in parsed_items
         ]
 
-        shipping_address = parse_json_field(order.shipping_address) or {}
+        shipping_address = safe_parse_json(order.shipping_address) or {}  # type: ignore
 
         orders_response.append(
             OrderResponse(
@@ -294,7 +292,7 @@ async def list_orders(
                 tax_amount=order.tax_amount,# type: ignore
                 shipping_cost=order.shipping_cost,# type: ignore
                 total_amount=order.total_amount,# type: ignore
-                shipping_address=shipping_address,
+                shipping_address=shipping_address,  # type: ignore
                 coupon_code=order.coupon_code,
                 coupon_discount=order.discount_amount,# type: ignore
                 customer_notes=order.customer_notes,
@@ -432,7 +430,7 @@ async def get_order(
         for item in parsed_items
     ]
 
-    shipping_address = safe_parse_json(order.shipping_address) or {}
+    shipping_address = safe_parse_json(order.shipping_address) or {}  # type: ignore
 
     return OrderSuccess(
         message="Order retrieved successfully",
@@ -451,7 +449,7 @@ async def get_order(
             tax_amount=order.tax_amount,#type: ignore
             shipping_cost=order.shipping_cost,#type: ignore
             total_amount=order.total_amount,
-            shipping_address=shipping_address,
+            shipping_address=shipping_address,  # type: ignore
             tracking_number=order.tracking_number,
             tracking_url=order.tracking_url,
             coupon_code=order.coupon_code,

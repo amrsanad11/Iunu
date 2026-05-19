@@ -26,7 +26,7 @@ async def paymob_webhook(
         headers = dict(request.headers)
 
         # Process webhook
-        gateway = PaymentFactory.create_gateway("paymob")
+        gateway = PaymentFactory.create_gateway("paymob" , db)
         result = await gateway.handle_webhook(payload, headers)
 
         # Update order
@@ -62,7 +62,7 @@ async def stripe_webhook(
         body = await request.body()
         headers = dict(request.headers)
 
-        gateway = PaymentFactory.create_gateway("stripe")
+        gateway = PaymentFactory.create_gateway("stripe", db)
         result = await gateway.handle_webhook(body, headers)    # type: ignore
 
         # Update order
@@ -100,7 +100,7 @@ async def tabby_webhook(
         payload = json.loads(body)
         headers = dict(request.headers)
 
-        gateway = PaymentFactory.create_gateway("tabby")
+        gateway = PaymentFactory.create_gateway("tabby", db)
         result = await gateway.handle_webhook(payload, headers)
 
         if result.get("order_id"):
@@ -136,7 +136,7 @@ async def tamara_webhook(
         payload = json.loads(body)
         headers = dict(request.headers)
 
-        gateway = PaymentFactory.create_gateway("tamara")
+        gateway = PaymentFactory.create_gateway("tamara", db)
         result = await gateway.handle_webhook(payload, headers)
 
         if result.get("order_id"):

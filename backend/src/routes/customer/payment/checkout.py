@@ -17,7 +17,7 @@ router = APIRouter()
 @router.post('/create')
 async def create_payment(
     order_id: str,
-    payment_method: Literal["paymob", "stripe", "tabby", "tamara", "wallet"],
+    payment_method: Literal["paymob", "stripe", "instapay", "cash_on_delivery", "wallet"],
     current_user: Users = Depends(get_current_active_user),
     db: AsyncSession = Depends(get_db)
 ):
@@ -53,10 +53,10 @@ async def create_payment(
     }
 
     # Prepare metadata
-    items_data = json.loads(order.items) if order.items else []
+    items_data = order.items 
     metadata = {
         "items": items_data,
-        "shipping_address": json.loads(order.shipping_address) if order.shipping_address else {}
+        "shipping_address": order.shipping_address
     }
 
     # Create payment

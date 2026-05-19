@@ -54,7 +54,7 @@ class CartItem extends StatelessWidget {
 
     List<String> images = parseProductImages(item['product_image']);
     String? imageUrl = images.isNotEmpty ? images.first : null;
-    String? image = imageUrl != null ? '${AppLink.baseUrl}/upload$imageUrl' : null;
+    String? image = imageUrl != null ? '${AppLink.baseUrl}$imageUrl' : null;
 
     // List<String> images = [];
     // if (item['product_image'] != null && item['product_image'].isNotEmpty) {
@@ -102,7 +102,7 @@ class CartItem extends StatelessWidget {
               borderRadius: BorderRadius.circular(8),
               image: imageUrl != null
                   ? DecorationImage(
-                      image: NetworkImage('${AppLink.baseUrl}/upload$imageUrl'),
+                      image: NetworkImage('${AppLink.baseUrl}$imageUrl'),
                       fit: BoxFit.cover,
                     )
                   : null,
@@ -180,10 +180,10 @@ class CartItem extends StatelessWidget {
                                 Icons.remove,
                                 size: 16,
                                 color: quantity > 1
-                                    ? AppColors.textPrimary
+                                    ? AppColors.secondary
                                     : (isDark
-                                        ? AppColors.textSecondary
-                                        : AppColors.textSecondaryLight),
+                                        ? AppColors.backgroundLight
+                                        : AppColors.border),
                               ),
                             ),
                           ),
