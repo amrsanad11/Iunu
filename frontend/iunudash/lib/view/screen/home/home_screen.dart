@@ -23,13 +23,16 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: _buildAppBar(),
       drawer: const CustomDrawer(),
       body: GetBuilder<HomeController>(
-        builder: (controller) => HandlingDataView(
-          statusRequest: controller.statusRequest,
-          widget: RefreshIndicator(
+        builder: (controller) => 
+        // HandlingDataView(
+        //   statusRequest: controller.statusRequest,
+        //   widget:
+        RefreshIndicator(
             onRefresh: () async {
               controller.refreshData();
             },
-            child: SingleChildScrollView(
+            child: 
+            SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               child: Padding(
                 padding: EdgeInsets.all(16.w),
@@ -56,7 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ),
-        ),
+        // ),
       ),
     );
   }

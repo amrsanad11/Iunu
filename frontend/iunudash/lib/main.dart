@@ -1,41 +1,86 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:iunudash/controller/settings/theme_controller.dart';
 import 'package:iunudash/core/services/analytics_service.dart';
 import 'package:iunudash/core/services/services.dart';
+import 'package:iunudash/core/services/error_handler.dart';
 import 'package:iunudash/core/theme/app_theme.dart';
 import 'package:iunudash/routes/routes.dart';
 import 'package:iunudash/core/constant/routes.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await initialServices(); // Initialize services before running the app
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-  ]);
+void main() {
+  runZonedGuarded(() async {
+    WidgetsFlutterBinding.ensureInitialized();
 
-  // Set system UI overlay style
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.dark,
-    ),
-  );
-  // Initialize any required services here
-  // Example: await Firebase.initializeApp();
-  runApp(const MyApp());
+    // Setup global error handlers
+    GlobalErrorHandler.setupErrorHandlers();
+
+    try {
+      await initialServices(); // Initialize services before running the app
+      
+      await SystemChrome.setPreferredOrientations([
+        DeviceOrientation.portraitUp,
+        DeviceOrientation.portraitDown,
+      ]);
+
+      // Set system UI overlay style
+      SystemChrome.setSystemUIOverlayStyle(
+        const SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.dark,
+        ),
+      );
+    } catch (e, stackTrace) {
+      debugPrint('❌ Error during app initialization: $e');
+      debugPrint('$stackTrace');
+      // Continue running app even if initialization fails
+    }
+
+    runApp(const MyApp());
+  }, (error, stackTrace) {
+    debugPrint('❌ Uncaught error in runZonedGuarded: $error');
+    debugPrint('$stackTrace');
+    
+    final errorHandler = ErrorHandler();
+    errorHandler.handleError(
+      error: error,
+      stackTrace: stackTrace,
+      title: 'Critical Error',
+      message: 'A critical error occurred, but the app will continue running.',
+    );
+  });
 }
 
 Future<void> initialServices() async {
-  // Initialize shared preferences
-  await Get.putAsync(() => MyServices().init());
+  try {
+    // Initialize shared preferences
+    await Get.putAsync(() => MyServices().init());
+  } catch (e, stackTrace) {
+    debugPrint('❌ Error initializing MyServices: $e');
+    debugPrint('$stackTrace');
+    // Continue anyway - app can work without some services
+  }
 
-  // Initialize analytics
-  await Get.putAsync(() => AnalyticsService().init());
+  try {
+    // Initialize analytics
+    await Get.putAsync(() => AnalyticsService().init());
+  } catch (e, stackTrace) {
+    debugPrint('❌ Error initializing AnalyticsService: $e');
+    debugPrint('$stackTrace');
+    // Continue anyway - analytics is not critical
+  }
+
+  // Initialize error handler as GetX service
+  try {
+    Get.put(ErrorHandler());
+  } catch (e, stackTrace) {
+    debugPrint('❌ Error initializing ErrorHandler: $e');
+    debugPrint('$stackTrace');
+  }
 }
 
 class MyApp extends StatelessWidget {
@@ -43,66 +88,167 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final MyServices myServices = Get.find();
-    final AnalyticsService analyticsService = Get.find();
-    final ThemeController themeController = Get.put(ThemeController());
+    try {
+      final MyServices myServices = Get.find();
+      final AnalyticsService analyticsService = Get.find();
+      final ThemeController themeController = Get.put(ThemeController());
 
-    String initialRoute = _getInitialRoute(myServices);
+      String initialRoute = _getInitialRoute(myServices);
 
-    return ScreenUtilInit(
-      designSize: const Size(360, 690),
-      minTextAdapt: true,
-      splitScreenMode: true,
-      builder: (context, child) {
-        return GetMaterialApp(
-          title: 'IUNU Dashboard',
-          debugShowCheckedModeBanner: false,
+      return ScreenUtilInit(
+        designSize: const Size(360, 690),
+        minTextAdapt: true,
+        splitScreenMode: true,
+        builder: (context, child) {
+          return GetMaterialApp(
+            title: 'IUNU Dashboard',
+            debugShowCheckedModeBanner: false,
 
-          // Theme Configuration
-          theme: AppTheme.lightTheme,
-          darkTheme: AppTheme.darkTheme,
-          themeMode: themeController.themeMode.value,
+            // Theme Configuration
+            theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
+            themeMode: themeController.themeMode.value,
 
-          // Localization
-          translations: null, // Add your translation class here if needed
-          locale: const Locale('en', 'US'),
-          fallbackLocale: const Locale('en', 'US'),
+            // Localization
+            translations: null, // Add your translation class here if needed
+            locale: const Locale('en', 'US'),
+            fallbackLocale: const Locale('en', 'US'),
 
-          // Routing
-          initialRoute: initialRoute,
-          getPages: AppPages,
+            // Routing
+            initialRoute: initialRoute,
+            getPages: AppPages,
 
-          // Error handling
-          // unknownRoute: GetPage(
-          //   name: '/unknown',
-          //   page: () => const _NotFoundScreen(),
-          // ),
+            // Error handling with custom error widget
+            builder: (context, widget) {
+              ErrorWidget.builder = (FlutterErrorDetails errorDetails) {
+                return _buildErrorWidget(errorDetails);
+              };
+              return widget ?? const SizedBox();
+            },
 
-          // Global settings
-          defaultTransition: Transition.cupertino,
-          transitionDuration: const Duration(milliseconds: 300),
-        );
-      },
-    );
+            // Global settings
+            defaultTransition: Transition.cupertino,
+            transitionDuration: const Duration(milliseconds: 300),
+          );
+        },
+      );
+    } catch (e, stackTrace) {
+      debugPrint('❌ Error building MyApp: $e');
+      debugPrint('$stackTrace');
+      
+      // Return a minimal app that won't crash
+      return MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.error_outline, size: 64, color: Colors.red),
+                const SizedBox(height: 16),
+                const Text('Application Error'),
+                const SizedBox(height: 8),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: Text(
+                    'An error occurred during app initialization:\n$e',
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
   }
 
   String _getInitialRoute(MyServices myServices) {
-    // Check if onboarding is completed
-    bool onboardingCompleted =
-        myServices.sharedPreferences.getBool('onboarding_completed') ?? false;
+    try {
+      // Check if onboarding is completed
+      bool onboardingCompleted =
+          myServices.sharedPreferences.getBool('onboarding_completed') ?? false;
 
-    if (!onboardingCompleted) {
-      return AppRoutes.onboarding;
+      if (!onboardingCompleted) {
+        return AppRoutes.onboarding;
+      }
+
+      // Check if user is logged in
+      String? token = myServices.sharedPreferences.getString('token');
+
+      if (token != null && token.isNotEmpty) {
+        return AppRoutes.home;
+      }
+
+      return AppRoutes.login;
+    } catch (e, stackTrace) {
+      debugPrint('❌ Error getting initial route: $e');
+      debugPrint('$stackTrace');
+      // Default to login screen on error
+      return AppRoutes.login;
+    }
+  }
+
+  /// Build custom error widget for Flutter errors
+  static Widget _buildErrorWidget(FlutterErrorDetails errorDetails) {
+    try {
+      final errorHandler = Get.find<ErrorHandler>();
+      errorHandler.handleError(
+        error: errorDetails.exception,
+        stackTrace: errorDetails.stack,
+        title: 'Flutter Error',
+        message: 'An unexpected UI error occurred.',
+        showDialog: false,
+      );
+    } catch (_) {
+      // ErrorHandler not available
     }
 
-    // Check if user is logged in
-    String? token = myServices.sharedPreferences.getString('token');
-
-    if (token != null && token.isNotEmpty) {
-      return AppRoutes.home;
-    }
-
-    return AppRoutes.login;
+    return Material(
+      child: Container(
+        color: Colors.white,
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(
+                Icons.error_outline,
+                size: 64,
+                color: Colors.red,
+              ),
+              const SizedBox(height: 24),
+              Text(
+                'Oops! Something Went Wrong',
+                style: Theme.of(Get.context!).textTheme.headlineSmall,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'The app encountered an error. Please try restarting the app.',
+                style: Theme.of(Get.context!).textTheme.bodyMedium,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 24),
+              ElevatedButton(
+                onPressed: () {
+                  // Try to navigate to home or login
+                  try {
+                    Get.offAllNamed(AppRoutes.home);
+                  } catch (_) {
+                    try {
+                      Get.offAllNamed(AppRoutes.login);
+                    } catch (_) {
+                      // If navigation fails, just rebuild
+                    }
+                  }
+                },
+                child: const Text('Try Again'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:iunudash/controller/products/products_controller.dart';
+import 'package:iunudash/controller/categories/categories_controller.dart';
 import 'package:iunudash/core/class/StatusRequest.dart';
 import 'package:iunudash/core/theme/app_colors.dart';
 import 'package:iunudash/core/theme/app_text_styles.dart';
@@ -27,6 +28,15 @@ class _CreateProductScreenState extends State<CreateProductScreen> {
   final _barcodeController = TextEditingController();
   final _skuController = TextEditingController();
   List<XFile?> _selectedImages = [];
+  late final CategoriesController _categoriesController;
+
+  @override
+   void initState() {
+    super.initState();
+    _categoriesController = Get.isRegistered<CategoriesController>()
+        ? Get.find<CategoriesController>()
+        : Get.put(CategoriesController());
+  }
 
   @override
   void dispose() {
@@ -270,20 +280,82 @@ class _CreateProductScreenState extends State<CreateProductScreen> {
                     ),
                     const SizedBox(width: 16),
                     Expanded(
-                      child: TextFormField(
-                        controller: _categoryIdController,
-                        decoration: InputDecoration(
-                          labelText: 'Category ID',
-                          hintText: 'Enter category ID',
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Category ID is required';
+                      child: GetBuilder<CategoriesController>(
+                        init: _categoriesController,
+                        builder: (categoriesController) {
+                          if (categoriesController.statusRequest == StatusRequest.loading) {
+                            return const Center(
+                              child: CircularProgressIndicator(color: AppColors.primary),
+                            );
                           }
-                          return null;
+                           if (categoriesController.categories.isEmpty) {
+                            return TextFormField(
+                              controller: _categoryIdController,
+                              decoration: InputDecoration(
+                                labelText: 'Category ID',
+                                hintText: 'No categories. Enter ID manually',
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                              ),
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return 'Category ID is required';
+                                }
+                                return null;
+                              },
+                            );
+                          }
+
+                          String? selectedCategoryId;
+                          final categoryIds = categoriesController.categories
+                              .map((c) => c['id'].toString())
+                              .toList();
+                          if (_categoryIdController.text.isNotEmpty &&
+                              categoryIds.contains(_categoryIdController.text)) {
+                            selectedCategoryId = _categoryIdController.text;
+                          }
+
+                          return DropdownButtonFormField<String>(
+                            value: selectedCategoryId,
+                            decoration: InputDecoration(
+                              labelText: 'Category',
+                              hintText: 'Select category',
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 8),
+                            ),
+                            dropdownColor: AppColors.surface,
+                            iconEnabledColor: AppColors.primary,
+                            style: AppTextStyles.bodyMedium
+                                .copyWith(color: AppColors.textPrimary),
+                            items: categoriesController.categories
+                                .map<DropdownMenuItem<String>>((category) {
+                              return DropdownMenuItem<String>(
+                                value: category['id'].toString(),
+                                child: Text(
+                                  category['name'] ?? 'Unnamed Category',
+                                  style: AppTextStyles.bodyMedium
+                                      .copyWith(color: AppColors.textPrimary),
+                                ),
+                              );
+                            }).toList(),
+                            onChanged: (String? newValue) {
+                              setState(() {
+                                if (newValue != null) {
+                                  _categoryIdController.text = newValue;
+                                }
+                              });
+                            },
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                  return 'Category is required';
+                              }
+                              return null;
+                            },
+                          );
                         },
                       ),
                     ),

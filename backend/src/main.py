@@ -256,6 +256,17 @@ app.include_router(
     tags=["Admin - Images"],
 )
 
+app.include_router(
+    admin_orders,
+    prefix="/api/v1/admin/orders",
+    tags=["Admin - Orders"],
+)
+
+app.include_router(
+    customer_images,
+    prefix="/api/v1/customer/images",
+    tags=["Customer - Images"],
+)
 
 app.include_router(
     common_categories.router, prefix="/api/v1/categories", tags=["Common - Categories"]

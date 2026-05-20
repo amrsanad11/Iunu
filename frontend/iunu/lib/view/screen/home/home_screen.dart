@@ -62,7 +62,7 @@ class HomeScreen extends StatelessWidget {
                   image: DecorationImage(
                     image: controller.mainImageDataMap != null
                         ? NetworkImage(
-                            '${AppLink.baseUrl}${getImagePath(controller.mainImageDataMap!['image_url'])}',
+                            '${AppLink.baseUrl}/${getImagePath(controller.mainImageDataMap!['image_url'])}',
                           )
                         : const AssetImage('assets/images/watch.png')
                             as ImageProvider,

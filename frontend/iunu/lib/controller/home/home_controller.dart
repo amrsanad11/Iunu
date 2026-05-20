@@ -307,7 +307,7 @@ class HomeController extends GetxController {
 
     try {
       statusRequest = StatusRequest.loading;
-      update(['home']); // optional ID-based update
+      update(['home']); // ID-based update
 
       await Future.wait([
         loadBanners(),
@@ -317,13 +317,12 @@ class HomeController extends GetxController {
       ]);
 
       statusRequest = StatusRequest.success;
-      update(['home']);
     } catch (e) {
       print('Home error: $e');
       statusRequest = StatusRequest.failure;
-      update(['home']);
     } finally {
       _isLoading = false;
+      update(['home']); // Single update at the end
     }
   }
 
@@ -342,20 +341,16 @@ class HomeController extends GetxController {
   }
 
   Future<void> loadMainImage() async {
-    statusRequest = StatusRequest.loading;
-    update();
+    try {
+      final response = await mainImageData.getMainImage();
 
-    var response = await mainImageData.getMainImage();
-    statusRequest = handlingData(response);
-
-    if (statusRequest == StatusRequest.success) {
-      if (response['status'] == 'success') {
+      if (handlingData(response) == StatusRequest.success &&
+          response['status'] == 'success') {
         mainImageDataMap = response['image'];
-      } else {
-        statusRequest = StatusRequest.failure;
       }
+    } catch (e) {
+      print('Error loading main image: $e');
     }
-    update();
   }
 
   Future<void> loadCategories() async {
@@ -386,7 +381,7 @@ class HomeController extends GetxController {
 
   void onBannerChanged(int index) {
     currentBannerIndex = index;
-    update(['home']);
+    update(['banner']);
   }
 
   Future<void> goToCategory(String categoryId) async {

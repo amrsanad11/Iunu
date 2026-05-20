@@ -29,7 +29,7 @@ class OrderDetailsController extends GetxController {
     if (statusRequest == StatusRequest.success) {
       if (response['status'] == 'success') {
         order = response['data'];
-        print(order);
+        // print(order);
       } else {
         statusRequest = StatusRequest.failure;
       }
