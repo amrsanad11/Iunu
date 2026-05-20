@@ -1,6 +1,7 @@
 import 'package:image_picker/image_picker.dart';
 import 'package:iunudash/core/class/crud.dart';
 import 'package:iunudash/routes/apilinks.dart';
+import 'dart:io';
 
 class CategoriesData {
   Crud crud;
@@ -23,15 +24,16 @@ class CategoriesData {
   }
 
   Future<dynamic> createCategory(
-    List<XFile?> images,
     String name,
     String description,
+    List<XFile?> images,
   ) async {
-    var response = await crud.postData(ApiLinks.createCategory, {
-      "name": name,
-      "description": description,
-      "images": images,
-    });
+    File imageFiles = images.whereType<XFile>().map((e) => File(e.path)).first;
+    var response = await crud.postMultipart(
+      ApiLinks.createCategory,
+      {"name": name, "description": description},
+      {"images": imageFiles},
+    );
     return response.fold(
       (l) => throw Exception('Failed to create category: $l'),
       (r) => r,

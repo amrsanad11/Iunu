@@ -81,9 +81,9 @@ class CategoriesController extends GetxController {
   createCategory(Map<String, dynamic> categoryData) async {
     statusRequest = StatusRequest.loading;
     var response = await categoriesData.createCategory(
-      categoryData['images'],
       categoryData['name'],
       categoryData['description'],
+      categoryData['images'],
     );
     statusRequest = handlingData(response);
     if (statusRequest == StatusRequest.success) {

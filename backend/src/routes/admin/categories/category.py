@@ -42,7 +42,7 @@ async def list_categories(
             for category in categories
         ],
     }
-
+ 
 
 @router.post("/create")
 async def create_category(
