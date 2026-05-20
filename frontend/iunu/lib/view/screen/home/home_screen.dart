@@ -60,7 +60,12 @@ class HomeScreen extends StatelessWidget {
                       : AppColors.surfaceLight,
                   // borderRadius: BorderRadius.circular(16),
                   image: DecorationImage(
-                    image: AssetImage('assets/images/watch.png'),
+                    image: controller.mainImageDataMap != null
+                        ? NetworkImage(
+                            '${AppLink.baseUrl}${getImagePath(controller.mainImageDataMap!['image_url'])}',
+                          )
+                        : const AssetImage('assets/images/watch.png')
+                            as ImageProvider,
                     fit: BoxFit.cover,
                   ),
                 ),

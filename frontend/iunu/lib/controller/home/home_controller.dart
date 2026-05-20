@@ -2,8 +2,9 @@ import 'package:iunu/apilinks.dart';
 import 'package:iunu/core/class/StatusRequest.dart';
 import 'package:iunu/core/functions/handlingdata.dart';
 import 'package:iunu/data/datasource/remote/home/home_data.dart';
-import 'package:iunu/view/screen/categories/categories_screen.dart';
-import 'package:iunu/view/screen/categories/categroes_from_home.dart';
+import 'package:iunu/data/datasource/remote/mainimage/main_image.dart';
+import 'package:iunu/data/datasource/remote/products/products_data.dart';
+import 'package:iunu/view/screen/categories/category_products_screen.dart';
 import 'package:get/get.dart';
 
 // class HomeController extends GetxController {
@@ -268,6 +269,8 @@ import 'package:get/get.dart';
 
 class HomeController extends GetxController {
   HomeData homeData = HomeData(Get.find());
+  ProductsData productsData = ProductsData(Get.find());
+  MainImageData mainImageData = MainImageData(Get.find());
 
   StatusRequest statusRequest = StatusRequest.none;
 
@@ -279,6 +282,10 @@ class HomeController extends GetxController {
 
   List featuredProducts = [];
   Map<String, dynamic>? featuredProductsData;
+  
+  List categoryProducts = [];
+
+  Map<String, dynamic>? mainImageDataMap;
 
   int currentBannerIndex = 0;
 
@@ -306,6 +313,7 @@ class HomeController extends GetxController {
         loadBanners(),
         loadCategories(),
         loadFeaturedProducts(),
+        loadMainImage(),
       ]);
 
       statusRequest = StatusRequest.success;
@@ -331,6 +339,23 @@ class HomeController extends GetxController {
     } catch (e) {
       print('Error loading banners: $e');
     }
+  }
+
+  Future<void> loadMainImage() async {
+    statusRequest = StatusRequest.loading;
+    update();
+
+    var response = await mainImageData.getMainImage();
+    statusRequest = handlingData(response);
+
+    if (statusRequest == StatusRequest.success) {
+      if (response['status'] == 'success') {
+        mainImageDataMap = response['image'];
+      } else {
+        statusRequest = StatusRequest.failure;
+      }
+    }
+    update();
   }
 
   Future<void> loadCategories() async {
@@ -364,8 +389,47 @@ class HomeController extends GetxController {
     update(['home']);
   }
 
-  void goToCategory(String categoryId) {
-    Get.to(CategroesFromHome(), arguments: {'categoryId': categoryId});
+  Future<void> goToCategory(String categoryId) async {
+    // Find category data from loaded categories
+    Map<String, dynamic>? selectedCategory;
+    String categoryName = 'Category';
+    
+    try {
+      selectedCategory = categories.firstWhere(
+        (c) => c['id'].toString() == categoryId,
+        orElse: () => {},
+      );
+      categoryName = selectedCategory?['name'] ?? 'Category';
+    } catch (e) {
+      print('Category not found: $e');
+    }
+
+    // Fetch products for this category
+    await loadProductsByCategory(categoryId);
+
+    // Navigate to category products screen
+    Get.to(
+      () => const CategoryProductsScreen(),
+      arguments: {
+        'categoryId': categoryId,
+        'categoryName': categoryName,
+        'category': selectedCategory,
+        'products': categoryProducts,
+      },
+    );
+  }
+
+  Future<void> loadProductsByCategory(String categoryId) async {
+    try {
+      var response = await productsData.getProductsByCategory(categoryId);
+      if (handlingData(response) == StatusRequest.success &&
+          response['status'] == 'success') {
+        categoryProducts = response['data'] ?? [];
+      }
+    } catch (e) {
+      print('Error loading category products: $e');
+      categoryProducts = [];
+    }
   }
 
   void goToProduct(String productId, Map<String, dynamic>? product) {

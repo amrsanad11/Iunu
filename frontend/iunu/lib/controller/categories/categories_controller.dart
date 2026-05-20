@@ -3,13 +3,16 @@ import 'package:iunu/core/constant/routes.dart';
 import 'package:iunu/core/functions/handlingdata.dart';
 import 'package:iunu/data/datasource/remote/categories/categories_data.dart';
 import 'package:iunu/data/datasource/remote/products/products_data.dart';
-import 'package:iunu/view/screen/categories/categroes_from_home.dart';
+import 'package:iunu/view/screen/categories/category_products_screen.dart';
 import 'package:get/get.dart';
+import 'package:flutter/widgets.dart';
 
-class CategoriesController extends GetxController {
+class CategoriesController extends GetxController with WidgetsBindingObserver {
   CategoriesData categoriesData = CategoriesData(Get.find());
 
-  StatusRequest statusRequest = StatusRequest.none;
+  StatusRequest statusRequest = StatusRequest.none; // For categories display
+  StatusRequest productStatusRequest =
+      StatusRequest.none; // For products loading
 
   List categories = [];
   Map<String, dynamic>? selectedCategory;
@@ -19,7 +22,23 @@ class CategoriesController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    WidgetsBinding.instance.addObserver(this);
     loadCategories();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      // هنا لما التطبيق يرجع من الخلفية
+      productStatusRequest = StatusRequest.none;
+      update();
+    }
+  }
+
+  @override
+  void onClose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.onClose();
   }
 
   Future<void> loadCategories() async {
@@ -43,15 +62,14 @@ class CategoriesController extends GetxController {
     update();
   }
 
-  void goToCategoryProducts(
+  Future<void> goToCategoryProducts(
     String categoryId,
     String categoryName,
     Map<String, dynamic>? category,
-  ) {
-    loadProductsByCategory(categoryId);
-    print("products: $products");
+  ) async {
+    await loadProductsByCategory(categoryId);
     Get.to(
-      CategroesFromHome(),
+      () => const CategoryProductsScreen(),
       arguments: {
         'categoryId': categoryId,
         'categoryName': categoryName,
@@ -62,19 +80,19 @@ class CategoriesController extends GetxController {
   }
 
   Future<void> loadProductsByCategory(String categoryId) async {
-    statusRequest = StatusRequest.loading;
+    productStatusRequest = StatusRequest.loading;
     update();
     var response = await productsData.getProductsByCategory(categoryId);
-    statusRequest = handlingData(response);
-    if (statusRequest == StatusRequest.success) {
+    productStatusRequest = handlingData(response);
+    if (productStatusRequest == StatusRequest.success) {
       if (response['status'] == 'success') {
         List newProducts = response['data'] ?? [];
         products = newProducts;
         if (products.isEmpty) {
-          statusRequest = StatusRequest.empty;
+          productStatusRequest = StatusRequest.empty;
         }
       } else {
-        statusRequest = StatusRequest.failure;
+        productStatusRequest = StatusRequest.failure;
       }
     }
     update();

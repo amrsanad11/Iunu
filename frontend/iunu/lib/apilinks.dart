@@ -6,7 +6,7 @@ class AppLink {
 
   // For production, use:
   // static const String baseUrl = 'https://api.myplaza.com/api/v1';
- 
+
   // ============================================
   // CUSTOMER AUTH APIs (8 endpoints)
   // ============================================
@@ -163,6 +163,11 @@ class AppLink {
   static String categoryProducts(String categoryId) =>
       '$categorie/products/$categoryId';
   static const String categoryTree = '$categorie/tree';
+
+  // ============================================
+  // COMMON CATEGORY APIs (5 endpoints)
+  // ============================================
+  static const String mainImage = '$baseUrl/customer/images/';
 
   // ====================================================
   // ====================================================

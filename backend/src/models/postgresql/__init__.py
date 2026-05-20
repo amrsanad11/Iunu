@@ -14,3 +14,4 @@ from .users import Users
 from .wallets import Wallets
 from .wallettransactions import WalletTransactions
 from .wishlists import Wishlists
+from .appimages import AppImages

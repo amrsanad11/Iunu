@@ -42,6 +42,7 @@ from routes.customer.auth import (
     reset_password,
     change_password,
 )
+from routes.customer.image import image
 
 # from apps.plaza_common.banner import banners as common_banners
 from routes.admin.product.products import router as admin_products
@@ -52,6 +53,9 @@ from routes.admin.categories.category import router as admin_categories
 from routes.admin.dashboards.dashboard import router as admin_dashboard
 from routes.admin.review.reviews import router as admin_reviews
 from routes.admin.payout.payouts import router as admin_payouts
+from routes.admin.images.images import router as admin_images
+from routes.customer.image.image import router as customer_images
+from routes.admin.images.images import router as admin_images
 
 
 from fastapi.staticfiles import StaticFiles
@@ -198,6 +202,9 @@ app.include_router(
 app.include_router(
     products.router, prefix="/api/v1/customer/product", tags=["Customer - Product"]
 )
+app.include_router(
+    image.router, prefix="/api/v1/customer/images", tags=["Customer - Images"]
+)
 
 # ======================================================================
 # Admin Routes Registration
@@ -243,6 +250,11 @@ app.include_router(
     prefix="/api/v1/admin/payouts",
     tags=["Admin - Payouts"],
 )
+app.include_router(
+    admin_images,
+    prefix="/api/v1/admin/images",
+    tags=["Admin - Images"],
+)
 
 
 app.include_router(
@@ -263,50 +275,6 @@ app.include_router(
     common_webhooks.router, prefix="/api/v1/webhooks", tags=["Common - Webhooks"]
 )
 
-# ======================================================================
-# Admin Routes Registration
-# ======================================================================
-
-app.include_router(
-    admin_products,
-    prefix="/api/v1/admin/products",
-    tags=["Admin - Products"],
-)
-app.include_router(
-    admin_categories,
-    prefix="/api/v1/admin/categories",
-    tags=["Admin - Categories"],
-)
-app.include_router(
-    admin_dashboard,
-    prefix="/api/v1/admin/dashboard",
-    tags=["Admin - Dashboard"],
-)
-app.include_router(
-    admin_banners,
-    prefix="/api/v1/admin/banners",
-    tags=["Admin - Banners"],
-)
-app.include_router(
-    admin_orders,
-    prefix="/api/v1/admin/orders",
-    tags=["Admin - Orders"],
-)
-app.include_router(
-    admin_reviews,
-    prefix="/api/v1/admin/reviews",
-    tags=["Admin - Reviews"],
-)
-app.include_router(
-    admin_users,
-    prefix="/api/v1/admin/users",
-    tags=["Admin - Users"],
-)
-app.include_router(
-    admin_payouts,
-    prefix="/api/v1/admin/payouts",
-    tags=["Admin - Payouts"],
-)
 
 
 if __name__ == "__main__":

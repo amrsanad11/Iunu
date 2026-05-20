@@ -2,6 +2,7 @@ import 'package:iunu/core/class/StatusRequest.dart';
 import 'package:iunu/core/constant/routes.dart';
 import 'package:iunu/core/functions/handlingdata.dart';
 import 'package:iunu/core/services/services.dart';
+import 'package:iunu/core/services/whatsapp_service.dart';
 import 'package:iunu/data/datasource/remote/checkout/checkout_data.dart';
 import 'package:get/get.dart';
 
@@ -14,7 +15,7 @@ class CheckoutController extends GetxController {
   // Checkout data
   Map<String, dynamic>? selectedAddress;
   String selectedPaymentMethod = 'card'; // card, wallet, cash_on_delivery
-  List cartItems = [];
+  List<Map<String, dynamic>> cartItems = [];
   double subtotal = 0.0;
   double tax = 0.0;
   double shipping = 0.0;
@@ -28,7 +29,9 @@ class CheckoutController extends GetxController {
 
     // Get cart data from arguments
     if (Get.arguments != null) {
-      cartItems = Get.arguments['cartItems'] ?? [];
+      cartItems = List<Map<String, dynamic>>.from(
+        (Get.arguments['cartItems'] as List?) ?? [],
+      );
       subtotal = Get.arguments['subtotal'] ?? 0.0;
       tax = Get.arguments['tax'] ?? 0.0;
       shipping = Get.arguments['shipping'] ?? 0.0;
@@ -81,6 +84,27 @@ class CheckoutController extends GetxController {
     if (statusRequest == StatusRequest.success) {
       if (response['status'] == 'success') {
         orderId = response['data']['order_id'];
+        
+        // Send order details via WhatsApp
+        try {
+          await WhatsAppService.sendOrderDetailsToWhatsApp(
+            orderId: orderId ?? '',
+            total: total,
+            paymentMethod: selectedPaymentMethod,
+            deliveryAddress: _formatDeliveryAddress(),
+            items: cartItems,
+          );
+        } catch (e) {
+          // Log error but don't stop the order process
+          print('WhatsApp message error: $e');
+          // Optionally show warning but continue
+          Get.snackbar(
+            'Note',
+            'Order placed but WhatsApp message could not be sent',
+            snackPosition: SnackPosition.BOTTOM,
+          );
+        }
+        
         // If payment method is card or wallet, initiate payment
         if (selectedPaymentMethod == 'card' ||
             selectedPaymentMethod == 'wallet') {
@@ -173,5 +197,15 @@ class CheckoutController extends GetxController {
 
   void goToAddAddress() {
     Get.toNamed(AppRoutes.addAddress);
+  }
+
+  /// Format delivery address for WhatsApp message
+  String _formatDeliveryAddress() {
+    if (selectedAddress == null) return '';
+    
+    return '${selectedAddress!['full_name'] ?? ''}\n'
+        '${selectedAddress!['street'] ?? ''}, ${selectedAddress!['city'] ?? ''}\n'
+        '${selectedAddress!['state'] ?? ''} ${selectedAddress!['country'] ?? ''}\n'
+        'Phone: ${selectedAddress!['phone'] ?? ''}';
   }
 }
